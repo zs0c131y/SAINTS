@@ -25,11 +25,16 @@ export default function Countdown({ target }: { target: string }) {
   ];
 
   return (
-    <div className="fact fact-count" id="countdown" aria-label="Time until the conference begins">
+    <div
+      id="countdown"
+      role="timer"
+      aria-label="Time until the conference begins"
+      className="flex items-center justify-between gap-2 bg-primary-950 p-card-sm text-white"
+    >
       {parts.map(([value, label]) => (
-        <div className="cd" key={label}>
-          <b suppressHydrationWarning>{value}</b>
-          <span>{label}</span>
+        <div key={label} className="flex-1 text-center">
+          <b suppressHydrationWarning className="block font-display text-[1.9rem] leading-none font-medium tabular-nums">{value}</b>
+          <span className="text-[0.6875rem] font-semibold tracking-[0.1em] text-white/60 uppercase">{label}</span>
         </div>
       ))}
     </div>

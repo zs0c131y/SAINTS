@@ -2,7 +2,6 @@ import { timingSafeEqual } from 'node:crypto';
 import { revalidatePath, revalidateTag } from 'next/cache';
 import { NextResponse, type NextRequest } from 'next/server';
 
-export const dynamic = 'force-dynamic';
 
 function authorised(req: NextRequest): boolean {
   const secret = process.env.REVALIDATE_SECRET;

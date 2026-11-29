@@ -1,10 +1,11 @@
 import PageHero from '@/components/PageHero';
-import { SheetImg } from '@/components/ui';
+import SheetImage from '@/components/sheet-image';
+import { GroupLabel } from '@/components/site/page-parts';
+import { Section } from '@/components/site/typography';
 import { getCommittee } from '@/lib/content';
 import { groupBy, isHttp, sized } from '@/lib/format';
 import { pageMetadata } from '@/lib/seo';
 
-export const revalidate = 60;
 
 export const metadata = pageMetadata({
   title: 'Organizing Committee',
@@ -21,28 +22,29 @@ export default async function CommitteePage() {
       <PageHero crumbs={[{ label: 'Home', href: '/' }, { label: 'Organizing Committee' }]} eyebrow="Team" title="Organizing Committee" />
 
       {groups.length > 0 && (
-        <section className="section">
-          <div className="container mx-auto">
-            <div className="cm">
-              {groups.map(([role, list]) => (
-                <div className="cm-group" key={role} data-reveal>
-                  {role && <h3 className="cm-role">{role}</h3>}
-                  <ul className="cm-list">
-                    {list.map((m, i) => (
-                      <li className="cm-member" key={m.member_id ?? i}>
-                        {isHttp(m.member_image) && <SheetImg src={sized(m.member_image, 160)} alt={m.member_fullname} />}
-                        <div>
-                          <p className="cm-name">{m.member_fullname}</p>
-                          {m.member_designation && <p className="cm-desig">{m.member_designation}</p>}
-                        </div>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
+        <Section containerClassName="grid gap-10">
+          {groups.map(([role, list]) => (
+            <div key={role} className="reveal">
+              {role && <GroupLabel>{role}</GroupLabel>}
+              <ul className="grid gap-x-7 gap-y-3.5 sm:grid-cols-2 lg:grid-cols-3">
+                {list.map((m, i) => (
+                  <li key={m.member_id ?? i} className="flex items-center gap-3.5">
+                    {isHttp(m.member_image) && (
+                      <SheetImage
+                        src={sized(m.member_image, 160)} alt={m.member_fullname ?? ''} width={96} height={96} sizes="96px"
+                        className="size-24 shrink-0 rounded-[18px] object-cover object-top"
+                      />
+                    )}
+                    <div>
+                      <p className="text-base font-semibold leading-[1.3] tracking-[-0.006em] text-primary-950">{m.member_fullname}</p>
+                      {m.member_designation && <p className="text-[0.8125rem] leading-[1.45] text-muted-ink">{m.member_designation}</p>}
+                    </div>
+                  </li>
+                ))}
+              </ul>
             </div>
-          </div>
-        </section>
+          ))}
+        </Section>
       )}
     </>
   );

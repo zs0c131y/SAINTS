@@ -1,0 +1,11 @@
+/* Keyframes and scroll-timeline hooks for the site shell (header, splash). Everything else is Tailwind classes. */
+
+@keyframes shell-ticker { from { transform: translate3d(100%, 0, 0); } to { transform: translate3d(-100%, 0, 0); } }
+@keyframes shell-ping { from { box-shadow: 0 0 0 0 rgb(217 180 74 / 0.6); } to { box-shadow: 0 0 0 8px rgb(217 180 74 / 0); } }
+@keyframes shell-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+/* Reading-progress bar driven by the page scroll, no JavaScript. Without support it stays hidden. */
+.shell-progress { transform: scaleX(0); transform-origin: 0 50%; }
+@supports (animation-timeline: scroll()) {
+  .shell-progress { animation: shell-progress linear both; animation-timeline: scroll(root); }
+}

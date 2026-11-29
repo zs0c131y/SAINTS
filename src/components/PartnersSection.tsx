@@ -1,52 +1,29 @@
-import Image from 'next/image';
 import AcademicPartners from './AcademicPartners';
-import { academic, books, industry, journals, type Logo } from '@/data/partners';
-import { delay } from './ui';
-
-function LogoGrid({ logos, className }: { logos: Logo[]; className: string }) {
-  return (
-    <ul className={`pub-grid ${className}`}>
-      {logos.map((l) => (
-        <li key={l.src}>
-          <figure className="pub-card">
-            <div className="pub-img">
-              <Image src={l.src} width={l.width} height={l.height} alt={l.alt} sizes="(min-width: 1024px) 200px, 40vw" loading="lazy" />
-            </div>
-          </figure>
-        </li>
-      ))}
-    </ul>
-  );
-}
+import { GroupHead, LogoGrid } from './site/home-logo-grid';
+import { academic, books, industry, journals } from '@/data/partners';
 
 /** Publication, academic and industry partner logos (static: they only change with a code release). */
 export default function PartnersSection() {
   return (
-    <div className="pubs">
-      <section className="pub-group" data-reveal aria-labelledby="pub-journals">
-        <header className="pub-head">
-          <h3 id="pub-journals">Journal Publication Opportunities</h3>
-          <p>Selected high quality articles will be considered for publication in reputed Scopus-indexed journals.</p>
-        </header>
-        <LogoGrid logos={journals} className="pub-journals" />
+    <div className="mt-[calc(var(--spacing-section)*0.7)] grid gap-[clamp(36px,5vw,64px)]">
+      <section className="reveal" aria-labelledby="pub-journals">
+        <GroupHead id="pub-journals" title="Journal Publication Opportunities" note="Selected high quality articles will be considered for publication in reputed Scopus-indexed journals." />
+        <LogoGrid logos={journals} variant="journals" />
       </section>
 
-      <section className="pub-group" data-reveal style={delay(0)} aria-labelledby="pub-books">
-        <header className="pub-head"><h3 id="pub-books">Scopus-Indexed Book Volumes</h3></header>
-        <LogoGrid logos={books} className="pub-books" />
+      <section className="reveal" aria-labelledby="pub-books">
+        <GroupHead id="pub-books" title="Scopus-Indexed Book Volumes" />
+        <LogoGrid logos={books} variant="books" />
       </section>
 
-      <section className="pub-group" data-reveal aria-labelledby="pub-academic">
-        <header className="pub-head">
-          <h3 id="pub-academic">Academic Partners</h3>
-          <p>{academic.length} institutions from around the world.</p>
-        </header>
+      <section className="reveal" aria-labelledby="pub-academic">
+        <GroupHead id="pub-academic" title="Academic Partners" note={`${academic.length} institutions from around the world.`} />
         <AcademicPartners logos={academic} />
       </section>
 
-      <section className="pub-group" data-reveal aria-labelledby="pub-industry">
-        <header className="pub-head"><h3 id="pub-industry">Industry Partners</h3></header>
-        <LogoGrid logos={industry} className="pub-books" />
+      <section className="reveal" aria-labelledby="pub-industry">
+        <GroupHead id="pub-industry" title="Industry Partners" />
+        <LogoGrid logos={industry} variant="books" />
       </section>
     </div>
   );

@@ -3,13 +3,16 @@ import { notFound } from 'next/navigation';
 import PageHero from '@/components/PageHero';
 import SpeakerCard from '@/components/SpeakerCard';
 import TrackCard from '@/components/TrackCard';
+import { GroupLabel } from '@/components/site/page-parts';
+import { Eyebrow, Section } from '@/components/site/typography';
 import { getOptions, getTrack, getTrackSchedules, getTrackSpeakers, getTracks } from '@/lib/content';
 import { groupBy } from '@/lib/format';
 import { pageMetadata } from '@/lib/seo';
 import { speakerPhotoUrls } from '@/lib/speakers';
 
-export const revalidate = 60;
-export const dynamicParams = true;
+
+/** Unknown ids must answer with a real 404, so wait for the full static render before streaming. */
+export const ensureStatic = 'navigation';
 
 type Params = { id: string };
 
@@ -49,54 +52,49 @@ export default async function TrackPage({ params }: { params: Promise<Params> })
       />
 
       {speakers.length > 0 && (
-        <section className="section">
-          <div className="container mx-auto">
-            <div className="max-w-2xl mb-10"><p className="eyebrow">Speakers</p></div>
-            <div className="cm">
-              {groups.map(([category, list]) => (
-                <div className="cm-group" key={category}>
-                  {category && <h3 className="cm-role">{category}</h3>}
-                  <div className="speaker-grid">
-                    {list.map((s, i) => (
-                      <SpeakerCard
-                        key={s.speaker_id ?? i}
-                        name={s.speaker_fullname ?? ''}
-                        affiliation={s.speaker_affiliation ?? ''}
-                        photos={speakerPhotoUrls(s)}
-                      />
-                    ))}
-                  </div>
+        <Section>
+          <Eyebrow className="mb-10">Speakers</Eyebrow>
+          <div className="grid gap-10">
+            {groups.map(([category, list]) => (
+              <div key={category}>
+                {category && <GroupLabel>{category}</GroupLabel>}
+                <div className="grid items-stretch gap-3.5 min-[640px]:grid-cols-2 min-[1100px]:grid-cols-3">
+                  {list.map((s, i) => (
+                    <SpeakerCard
+                      key={s.speaker_id ?? i}
+                      name={s.speaker_fullname ?? ''}
+                      affiliation={s.speaker_affiliation ?? ''}
+                      photos={speakerPhotoUrls(s)}
+                    />
+                  ))}
                 </div>
-              ))}
-            </div>
+              </div>
+            ))}
           </div>
-        </section>
+        </Section>
       )}
 
       {schedules.length > 0 && (
-        <section className="section section-paper">
-          <div className="container mx-auto">
-            <div className="max-w-2xl mb-10"><p className="eyebrow">Schedule</p></div>
-            <div className="schedule-list">
-              {schedules.map((r, i) => (
-                <div className="schedule-embed" key={r.schedule_id ?? i}>
-                  <iframe src={r.schedule_embed_url} loading="lazy" title={`Schedule, ${track.title}`} />
-                </div>
-              ))}
-            </div>
+        <Section tone="paper">
+          <Eyebrow className="mb-10">Schedule</Eyebrow>
+          <div className="grid gap-6">
+            {schedules.map((r, i) => (
+              <iframe
+                key={r.schedule_id ?? i} src={r.schedule_embed_url} loading="lazy" title={`Schedule, ${track.title}`}
+                className="h-[min(70vh,640px)] w-full border border-hairline bg-white"
+              />
+            ))}
           </div>
-        </section>
+        </Section>
       )}
 
       {others.length > 0 && (
-        <section className="section">
-          <div className="container mx-auto">
-            <div className="max-w-2xl mb-10"><p className="eyebrow">Other tracks</p></div>
-            <div className="tracks-grid">
-              {others.map((t) => <TrackCard key={t.id} track={t} />)}
-            </div>
+        <Section>
+          <Eyebrow className="mb-10">Other tracks</Eyebrow>
+          <div className="grid gap-3.5 min-[640px]:grid-cols-2 min-[1100px]:grid-cols-4">
+            {others.map((t) => <TrackCard key={t.id} track={t} />)}
           </div>
-        </section>
+        </Section>
       )}
     </>
   );

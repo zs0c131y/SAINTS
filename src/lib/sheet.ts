@@ -1,11 +1,11 @@
 import 'server-only';
-import { cache } from 'react';
+import { cacheLife, cacheTag } from 'next/cache';
 import { parseCSV } from './csv';
 import snapshot from '@/data/snapshot.json';
 
 /**
  * The Google Sheet is the CMS. Each tab is read as CSV on the server and cached by Next.js
- * (ISR, SHEET_REVALIDATE_SECONDS). If Google is unreachable the shipped snapshot
+ * (Cache Components: `use cache` + cacheLife, SHEET_REVALIDATE_SECONDS). If Google is unreachable the shipped snapshot
  * (src/data/snapshot.json, written by `npm run snapshot`) is used, so a page never renders empty.
  */
 export const SHEET_ID = process.env.SHEET_ID || '1T8OY51wObS-MhN7tSpAHnSGPJ143aYBVnnUFK51E2jU';
@@ -49,19 +49,23 @@ function fromSnapshot(name: TabName): Tab {
 }
 
 async function fetchTab(name: TabName): Promise<Tab> {
+  'use cache';
+  cacheTag('sheet', `sheet:${name}`);
   const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(name)}`;
   try {
     const res = await fetch(url, {
       signal: AbortSignal.timeout(TIMEOUT_MS),
-      next: { revalidate: REVALIDATE, tags: ['sheet', `sheet:${name}`] },
     });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    cacheLife({ stale: Math.max(30, REVALIDATE), revalidate: REVALIDATE, expire: 60 * 60 * 24 });
     return toTab(name, await res.text());
   } catch (err) {
     console.warn(`[sheet] ${name}: ${(err as Error).message}; using the shipped snapshot`);
+    // Retry soon, and never let the build-time snapshot stand in for fresh data for long.
+    cacheLife({ stale: 30, revalidate: 10, expire: 300 });
     return fromSnapshot(name);
   }
 }
 
-/** One fetch per tab per request. */
-export const getTab = cache(fetchTab);
+/** Cached across requests by Next.js (`use cache`, refreshed every SHEET_REVALIDATE_SECONDS). */
+export const getTab = fetchTab;

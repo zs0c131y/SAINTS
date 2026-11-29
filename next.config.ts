@@ -1,5 +1,8 @@
 import type { NextConfig } from 'next';
 
+/** Cloudinary accounts the sheet may use; anything else is served unoptimised (see SheetImage). */
+const CLOUDINARY_CLOUDS = ['dchqvsa57', 'gis5ot31', 'nwhwz8tq', 'wat6xsdy'];
+
 const securityHeaders = [
   { key: 'X-Content-Type-Options', value: 'nosniff' },
   { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
@@ -13,10 +16,16 @@ const config: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   reactCompiler: true,
+  cacheComponents: true,
+  partialPrefetching: true,
   typedRoutes: true,
   allowedDevOrigins: ['127.0.0.1', 'localhost'],
   compress: true,
-  images: { formats: ['image/avif', 'image/webp'] },
+  images: {
+    formats: ['image/avif', 'image/webp'],
+    // Sheet photos are hosted on Cloudinary; anything else is rendered unoptimised (see SheetImage).
+    remotePatterns: CLOUDINARY_CLOUDS.map((cloud) => ({ protocol: 'https' as const, hostname: 'res.cloudinary.com', pathname: `/${cloud}/**` })),
+  },
 
   async redirects() {
     return [

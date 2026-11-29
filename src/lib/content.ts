@@ -1,5 +1,6 @@
 import 'server-only';
 import { cache } from 'react';
+import { cacheLife, cacheTag } from 'next/cache';
 import { getTab, type Row } from './sheet';
 import { formatRange, isHttp, parseDate } from './format';
 
@@ -51,8 +52,11 @@ export async function getConferenceRange(): Promise<ConferenceRange | null> {
 
 export interface TimelineItem { title: string; text: string; isPast: boolean; isNext: boolean; isKey: boolean }
 
-export async function getTimeline(now = new Date()): Promise<TimelineItem[]> {
-  const today = new Date(now);
+export async function getTimeline(): Promise<TimelineItem[]> {
+  'use cache';
+  cacheLife('minutes');
+  cacheTag('sheet');
+  const today = new Date();
   today.setHours(0, 0, 0, 0);
   const items = (await getDates())
     .map((r) => {

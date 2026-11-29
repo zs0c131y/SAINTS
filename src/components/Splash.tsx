@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import Image from 'next/image';
 
 const KEY = 'splash';
+const LOGO = 'h-[clamp(44px,9vw,84px)] w-auto object-contain max-sm:h-auto max-sm:max-h-[30vh] max-sm:w-[min(68vw,280px)]';
 const MIN_MS = 900;   // show the logos at least this long
 const MAX_MS = 3000;  // never hold the page longer than this
 
@@ -18,7 +19,7 @@ export default function Splash() {
 
   useEffect(() => {
     const root = document.documentElement;
-    if (!root.classList.contains('splash-on')) return;   // seen this session: CSS keeps #splash hidden
+    if (!root.classList.contains('splash-on')) return;   // seen this session: the overlay stays display:none
 
     const t0 = Date.now();
     let done = false;
@@ -39,11 +40,14 @@ export default function Splash() {
 
   if (gone) return null;
   return (
-    <div id="splash" className={out ? 'splash-out' : undefined} aria-hidden="true">
-      <div className="splash-inner">
-        <Image src="/assets/images/logos/christ_main_blue-gold.webp" width={400} height={128} alt="" className="splash-logo" />
-        <span className="splash-rule" />
-        <Image src="/assets/images/logos/saints_main.webp" width={330} height={128} alt="" className="splash-logo" />
+    <div
+      data-slot="splash" data-out={out || undefined} aria-hidden="true"
+      className="fixed inset-0 z-[9999] hidden items-center justify-center bg-white transition-[opacity,visibility] duration-[450ms] in-[.splash-on]:flex data-[out]:invisible data-[out]:opacity-0 motion-reduce:transition-none"
+    >
+      <div className="flex items-center gap-[clamp(14px,3vw,32px)] px-5 duration-600 fill-mode-both animate-in fade-in-0 slide-in-from-bottom-2 zoom-in-98 motion-reduce:animate-none max-sm:flex-col max-sm:gap-[22px] max-sm:px-6">
+        <Image src="/assets/images/logos/christ_main_blue-gold.webp" width={400} height={128} alt="" className={LOGO} />
+        <span className="w-px self-stretch bg-linear-to-b from-transparent via-primary-600 to-transparent opacity-35 max-sm:h-px max-sm:w-14 max-sm:self-center max-sm:bg-linear-to-r" />
+        <Image src="/assets/images/logos/saints_main.webp" width={330} height={128} alt="" className={LOGO} />
       </div>
     </div>
   );

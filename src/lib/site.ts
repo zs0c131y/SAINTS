@@ -1,3 +1,5 @@
+import type { BrandKey } from '@/components/brand-icons';
+
 /** Static facts about the site. Anything editable by the organisers lives in the Google Sheet instead. */
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://saints.christuniversity.in').replace(/\/$/, '');
 export const GTM_ID = process.env.NEXT_PUBLIC_GTM_ID ?? 'GTM-WCSXFZ7L';
@@ -23,13 +25,13 @@ export const LEGACY_EDITIONS = [
   { label: 'SAINTS 2024', href: 'https://sites.google.com/christuniversity.in/saints-2024/home' },
 ];
 
-export const SOCIALS = [
-  { label: 'Blog', href: 'https://christbangalore.blogspot.com/', icon: 'fa-brands fa-blogger-b' },
-  { label: 'YouTube', href: 'https://www.youtube.com/thechristuniversity', icon: 'fa-brands fa-youtube' },
-  { label: 'Facebook', href: 'https://www.facebook.com/www.christuniversity.in/', icon: 'fa-brands fa-facebook-f' },
-  { label: 'Instagram', href: 'https://www.instagram.com/christ_university_bangalore/', icon: 'fa-brands fa-instagram' },
-  { label: 'LinkedIn', href: 'https://www.linkedin.com/school/christ-university-bangalore/posts/', icon: 'fa-brands fa-linkedin-in' },
-  { label: 'X', href: 'https://x.com/christbangalore', icon: 'fa-brands fa-x-twitter' },
+export const SOCIALS: { label: string; href: string; icon: BrandKey }[] = [
+  { label: 'Blog', href: 'https://christbangalore.blogspot.com/', icon: 'blogger' },
+  { label: 'YouTube', href: 'https://www.youtube.com/thechristuniversity', icon: 'youtube' },
+  { label: 'Facebook', href: 'https://www.facebook.com/www.christuniversity.in/', icon: 'facebook' },
+  { label: 'Instagram', href: 'https://www.instagram.com/christ_university_bangalore/', icon: 'instagram' },
+  { label: 'LinkedIn', href: 'https://www.linkedin.com/school/christ-university-bangalore/posts/', icon: 'linkedin' },
+  { label: 'X', href: 'https://x.com/christbangalore', icon: 'x' },
 ];
 
 /** Photos served from this site until they are uploaded to Cloudinary. A photo set in the sheet is tried first. */
@@ -39,3 +41,6 @@ export const LOCAL_SPEAKER_PHOTOS: [RegExp, string][] = [
   [/rathore/i, '/assets/images/speakers/vijay-singh-rathore.jpg'],
   [/sprick/i, '/assets/images/speakers/barbara-sprick.jpg'],
 ];
+
+/** Cloudinary accounts whose images go through the Next.js optimiser. Keep in sync with remotePatterns in next.config.ts. */
+export const OPTIMISED_CLOUDS = ['dchqvsa57', 'gis5ot31', 'nwhwz8tq', 'wat6xsdy'];

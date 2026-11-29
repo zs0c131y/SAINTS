@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next';
+import { Inter, Newsreader } from 'next/font/google';
 import Script from 'next/script';
 import type { ReactNode } from 'react';
 import { getOptions, realValue } from '@/lib/content';
@@ -6,6 +7,9 @@ import { isHttp } from '@/lib/format';
 import { APPLE_TOUCH_ICON, FAVICON_32, GTM_ID, OG_IMAGE, SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL } from '@/lib/site';
 
 import './globals.css';
+
+const inter = Inter({ subsets: ['latin', 'latin-ext'], weight: ['400', '500', '600', '700'], variable: '--font-inter', display: 'swap' });
+const newsreader = Newsreader({ subsets: ['latin', 'latin-ext'], axes: ['opsz'], variable: '--font-newsreader', display: 'swap' });
 
 export const viewport: Viewport = { width: 'device-width', initialScale: 1, themeColor: '#081330' };
 
@@ -44,13 +48,9 @@ const SPLASH_FLAG = `try{if(location.pathname==='/'&&!sessionStorage.getItem('sp
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" data-scroll-behavior="smooth">
+    <html lang="en" data-scroll-behavior="smooth" suppressHydrationWarning className={`${inter.variable} ${newsreader.variable}`}>
       <head>
-        <link rel="preload" href="/assets/fonts/inter-latin-1.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
-        <link rel="preload" href="/assets/fonts/newsreader-latin-3.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
         <script dangerouslySetInnerHTML={{ __html: SPLASH_FLAG }} />
-        {/* Without JavaScript the scroll-reveal sections would stay invisible. */}
-        <noscript><style>{'[data-reveal]{opacity:1!important;transform:none!important}'}</style></noscript>
       </head>
       <body className="font-sans bg-white text-gray-800 antialiased">
         {GTM_ID && (

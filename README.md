@@ -3,8 +3,8 @@
 Website for the **International Conference on Scientific Advances in Natural & Technological Sciences**,
 hosted by the School of Sciences at CHRIST (Deemed to be University), Bangalore.
 
-Built with **Next.js (App Router) + TypeScript + Tailwind CSS**. Content is edited in a **Google Sheet**; the
-site reads it on the server and refreshes it every 60 seconds, so organisers never touch code for dates,
+Built with **Next.js 16 (App Router, Cache Components) + TypeScript + Tailwind CSS v4 + shadcn/ui**. Content is edited in a **Google Sheet**; the
+site reads it on the server (`use cache`) and refreshes it every 60 seconds, so organisers never touch code for dates,
 speakers, committee, fees and so on.
 
 ## Quick start
@@ -38,7 +38,9 @@ src/app/
   api/health            Liveness probe
   api/revalidate        Optional: refresh the cache right after a sheet edit
   sitemap.ts robots.ts
-src/components/         Header (client), Footer, hero, speaker cards, partners, splash, ...
+src/components/         Header (shadcn NavigationMenu + Sheet), Footer, hero, cards, partners, splash, ...
+  components/ui/        shadcn/ui primitives (button, card, accordion, sheet, navigation-menu, ...)
+  components/site/      Shared building blocks (Section, Heading, Eyebrow, page parts)
 src/lib/
   sheet.ts              Fetches a sheet tab (cached 60 s, falls back to the snapshot)
   content.ts            Typed getters: tracks, dates, speakers, ...
@@ -46,7 +48,7 @@ src/lib/
 src/data/
   snapshot.json         Copy of the sheet, used if Google is unreachable
   partners.ts           Partner / journal / industry logos (static)
-src/styles/             main.css (design), fa-subset.css (icons), fonts.css, extras.css
+src/styles/             shell.css (header keyframes). Everything else is Tailwind: tokens in src/app/globals.css
 public/assets/          Images, fonts, downloads (served at /assets/...)
 ```
 
@@ -92,7 +94,10 @@ See `.env.example`: `NEXT_PUBLIC_SITE_URL`, `SHEET_ID`, `SHEET_REVALIDATE_SECOND
 
 ## Notes for contributors
 
-- Tailwind utilities load after `main.css` (as they did on the static site), so they win ties.
-- Icons are a CSS-mask subset of Font Awesome. Add a rule to `src/styles/fa-subset.css` for any new icon.
-- Sheet images come from arbitrary hosts, so they use a plain `<img>` (`SheetImg`); local images use `next/image`.
+- Styling is Tailwind v4 utilities and shadcn/ui components; design tokens (colours, fonts, spacing) live in `@theme` in `src/app/globals.css`.
+- Mixing `sm:`/`md:` with `min-[Npx]:` breakpoints sorts wrongly in v4; pair `md:` with `md:max-[1099px]:` style ranges instead.
+- Icons are `lucide-react`; brand logos (social links) are inline SVG in `src/components/brand-icons.tsx`.
+- Fonts use `next/font/google` (Inter, Newsreader), self-hosted at build time.
+- Sheet images use `SheetImage` (`next/image`): Cloudinary and local images are optimised, other hosts are served as-is.
+- Scroll animation is the CSS-only `reveal` utility (`animation-timeline: view()`); browsers without support show content immediately.
 - The header's collapse-on-scroll lives in `src/components/Header.tsx` and relies on `#hero` / `#page-hero` ids.
