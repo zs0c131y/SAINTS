@@ -116,6 +116,19 @@
 
   const isHttp = u => /^https?:\/\//i.test(u || '');
 
+  // Where an image from the sheet lives. A cell can hold a full https:// link, a path starting with "/",
+  // a bare file name such as jane.jpg (read from assets/images/<folder>/ in this project), or
+  // subfolder/name.jpg (read from assets/images/). Anything else (.., other schemes) is ignored.
+  const IMAGE_FILE = /^[\w][\w .()-]*(\/[\w][\w .()-]*)*\.(png|jpe?g|webp|avif|gif|svg)$/i;
+  function imageSrc(value, folder) {
+    const v = String(value == null ? '' : value).trim();
+    if (!v) return '';
+    if (isHttp(v)) return v;
+    if (v.charAt(0) === '/') return v.indexOf('//') === 0 || v.indexOf('..') !== -1 ? '' : v;
+    if (!IMAGE_FILE.test(v) || v.indexOf('..') !== -1) return '';
+    return 'assets/images/' + (v.indexOf('/') === -1 ? folder + '/' : '') + v;
+  }
+
   // Sheet images are often full-size originals (several MB). Cloudinary can resize and
   // compress on the fly, so ask for the size we actually display.
   function sized(url, w) {
@@ -289,8 +302,8 @@
     link('manifest', o.favicon_manifest);
 
     $$('[data-site-img]').forEach(img => {
-      const v = o[img.dataset.siteImg];
-      if (isHttp(v)) { img.src = sized(v, +img.dataset.imgW || 840); if (o.site_fullname) img.alt = o.site_fullname; }
+      const v = imageSrc(o[img.dataset.siteImg], 'logos');
+      if (v) { img.src = sized(v, +img.dataset.imgW || 840); if (o.site_fullname) img.alt = o.site_fullname; }
     });
     $$('[data-site-text]').forEach(n => {
       const v = o[n.dataset.siteText];
@@ -413,7 +426,8 @@
     [/ribeiro/i, 'assets/images/speakers/vinay-j-ribeiro.jpg'],
     [/maidin/i, 'assets/images/speakers/siti-sarah-maidin.jpg'],
     [/rathore/i, 'assets/images/speakers/vijay-singh-rathore.jpg'],
-    [/sprick/i, 'assets/images/speakers/barbara-sprick.jpg']
+    [/sprick/i, 'assets/images/speakers/barbara-sprick.jpg'],
+    [/sundararajan/i, 'assets/images/speakers/srinivasan-sundararajan.jpg']
   ];
   const localPhoto = s => (LOCAL_PHOTOS.find(p => p[0].test(s.speaker_fullname || '')) || [])[1] || '';
   function speakerCard(s) {
@@ -421,7 +435,7 @@
     const ph = el('div', 'speaker-photo');
     const placeholder = () => { ph.classList.add('no-photo'); ph.textContent = ''; ph.appendChild(avatar()); };
     // Sheet photo first; if it is missing or fails to load (e.g. an expired link), the local copy, then the placeholder.
-    const urls = [isHttp(s.speaker_image) ? s.speaker_image : '', localPhoto(s)].filter(Boolean);
+    const urls = [imageSrc(s.speaker_image, 'speakers'), localPhoto(s)].filter(Boolean);
     const tryNext = () => {
       const u = urls.shift();
       if (!u) { placeholder(); return; }
@@ -497,12 +511,12 @@
   // gallery_images
   function renderGallery() {
     const box = $('[data-sheet="gallery_images"]');
-    const items = (D.gallery_images || []).filter(r => isHttp(r.image_url));
+    const items = (D.gallery_images || []).filter(r => imageSrc(r.image_url, 'gallery'));
     if (!box || !items.length) return;
     box.innerHTML = '';
     items.forEach(r => {
       const fig = el('figure', 'gal');
-      fig.append(photo(r.image_url, 900, r.image_title));
+      fig.append(photo(imageSrc(r.image_url, 'gallery'), 900, r.image_title));
       if (r.image_title) fig.appendChild(el('figcaption', null, r.image_title));
       box.appendChild(fig);
     });
@@ -524,8 +538,8 @@
         more.textContent = open ? 'Show less' : 'Read full message';
       });
       const by = el('footer', 'msg-by');
-      if (isHttp(r.welcome_message_image)) {
-        by.appendChild(photo(r.welcome_message_image, 160, r.welcome_message_by));
+      if (imageSrc(r.welcome_message_image, 'welcome')) {
+        by.appendChild(photo(imageSrc(r.welcome_message_image, 'welcome'), 160, r.welcome_message_by));
       }
       const who = el('div'); who.append(el('p', 'msg-name', r.welcome_message_by));
       const sub = [r.welcome_message_role, r.welcome_message_designation, r.welcome_message_institute].filter(Boolean).join(' · ');
@@ -568,7 +582,7 @@
       members.forEach(m => {
         const li = el('li', 'cm-member');
         // Sheet photo first; if it is missing or fails to load, the local copy; otherwise no photo, as before.
-        const urls = [isHttp(m.member_image) ? m.member_image : '', localMemberPhoto(m)].filter(Boolean);
+        const urls = [imageSrc(m.member_image, 'committee'), localMemberPhoto(m)].filter(Boolean);
         let img = null;
         const tryNext = () => {
           const u = urls.shift();
@@ -599,7 +613,7 @@
       const a = el(isHttp(r.ptv_link) ? 'a' : 'div', 'place');
       if (isHttp(r.ptv_link)) { a.href = r.ptv_link; a.target = '_blank'; a.rel = 'noopener'; }
       a.setAttribute('data-reveal', ''); a.style.setProperty('--d', (i % 4) * 70 + 'ms');
-      if (isHttp(r.ptv_image)) a.appendChild(photo(r.ptv_image, 640, ''));
+      if (imageSrc(r.ptv_image, 'places')) a.appendChild(photo(imageSrc(r.ptv_image, 'places'), 640, ''));
       const cap = el('div', 'place-cap'); cap.appendChild(el('h3', null, r.ptv_title));
       if (r.ptv_desc) cap.appendChild(el('p', null, r.ptv_desc));
       a.appendChild(cap); box.appendChild(a);
@@ -652,8 +666,8 @@
       const body = el('div', 'step-body');
       const t = el('p', 'step-title'); t.innerHTML = sanitize(r.reg_step_title); body.appendChild(t);
       if (r.reg_step_description) { const d = el('p', 'step-desc'); d.innerHTML = sanitize(r.reg_step_description); body.appendChild(d); }
-      if (isHttp(r.reg_step_screenshot)) {
-        const img = photo(r.reg_step_screenshot, 900, 'Step ' + (i + 1) + ' screenshot'); img.className = 'step-shot'; body.appendChild(img);
+      if (imageSrc(r.reg_step_screenshot, 'registration')) {
+        const img = photo(imageSrc(r.reg_step_screenshot, 'registration'), 900, 'Step ' + (i + 1) + ' screenshot'); img.className = 'step-shot'; body.appendChild(img);
       }
       li.appendChild(body); box.appendChild(li);
     });
