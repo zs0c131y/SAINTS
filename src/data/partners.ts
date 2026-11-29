@@ -516,8 +516,8 @@ export const industry: Logo[] = [
   },
   {
     src: '/assets/images/industry/unanu.png',
-    width: 829,
-    height: 260,
+    width: 1200,
+    height: 300,
     alt: 'UNANU: We Carry Your Trust'
   }
 ];
