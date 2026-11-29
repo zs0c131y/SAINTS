@@ -513,5 +513,11 @@ export const industry: Logo[] = [
     width: 640,
     height: 227,
     alt: 'Prana: The Lab Connect'
+  },
+  {
+    src: '/assets/images/industry/unanu.png',
+    width: 829,
+    height: 260,
+    alt: 'UNANU: We Carry Your Trust'
   }
 ];
