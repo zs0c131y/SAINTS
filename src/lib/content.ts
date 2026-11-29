@@ -2,7 +2,7 @@ import 'server-only';
 import { cache } from 'react';
 import { cacheLife, cacheTag } from 'next/cache';
 import { getTab, type Row } from './sheet';
-import { formatRange, isHttp, parseDate } from './format';
+import { formatRange, imageSrc, isHttp, parseDate } from './format';
 
 /* ── Site options ─────────────────────────────────────────── */
 
@@ -112,7 +112,7 @@ export async function getTrackSchedules(id: string): Promise<Row[]> {
 
 /* ── Other tabs ───────────────────────────────────────────── */
 
-export const getGallery = async () => (await getTab('gallery_images')).rows.filter((r) => isHttp(r.image_url));
+export const getGallery = async () => (await getTab('gallery_images')).rows.filter((r) => imageSrc(r.image_url, 'gallery'));
 export const getWelcomeMessages = async () => (await getTab('welcome_messages')).rows;
 export const getCommittee = async () => (await getTab('organizing_committee')).rows;
 export const getPlaces = async () => (await getTab('places_to_visit')).rows;

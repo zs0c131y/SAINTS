@@ -16,3 +16,12 @@ describe('speakerPhotoUrls', () => {
     expect(speakerPhotoUrls({ speaker_fullname: 'Someone Else', speaker_image: 'javascript:alert(1)' })).toEqual([]);
   });
 });
+
+describe('speakerPhotoUrls with a file name', () => {
+  it('reads a bare file name from public/assets/images/speakers', () => {
+    expect(speakerPhotoUrls({ speaker_fullname: 'Someone Else', speaker_image: 'jane.jpg' })).toEqual(['/assets/images/speakers/jane.jpg']);
+  });
+  it('shows the founder of UNANU from the local copy', () => {
+    expect(speakerPhotoUrls({ speaker_fullname: 'Srinivasan Sundararajan', speaker_image: '' })).toEqual(['/assets/images/speakers/srinivasan-sundararajan.jpg']);
+  });
+});

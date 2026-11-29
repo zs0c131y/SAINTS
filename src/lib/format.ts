@@ -55,3 +55,22 @@ export function groupBy<T>(items: T[], key: (t: T) => string): Map<string, T[]> 
   }
   return out;
 }
+
+const IMAGE_FILE = /^[\w][\w .()-]*(\/[\w][\w .()-]*)*\.(png|jpe?g|webp|avif|gif|svg)$/i;
+
+/**
+ * Where an image from the sheet lives. A cell can hold:
+ *  - a full https:// link (Cloudinary or anywhere else), used as-is;
+ *  - a path starting with "/", served from `public/`;
+ *  - a bare file name such as `jane-doe.jpg`, read from `public/assets/images/<folder>/`;
+ *  - `subfolder/name.jpg`, read from `public/assets/images/`.
+ * Anything else (including `..`, `javascript:` and other schemes) gives `undefined`.
+ */
+export function imageSrc(value: string | null | undefined, folder: string): string | undefined {
+  const v = (value ?? '').trim();
+  if (!v) return undefined;
+  if (/^https?:\/\//i.test(v)) return v;
+  if (v.startsWith('/')) return !v.startsWith('//') && !v.includes('..') ? v : undefined;
+  if (!IMAGE_FILE.test(v) || v.includes('..')) return undefined;
+  return v.includes('/') ? `/assets/images/${v}` : `/assets/images/${folder}/${v}`;
+}

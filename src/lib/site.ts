@@ -40,6 +40,7 @@ export const LOCAL_SPEAKER_PHOTOS: [RegExp, string][] = [
   [/maidin/i, '/assets/images/speakers/siti-sarah-maidin.jpg'],
   [/rathore/i, '/assets/images/speakers/vijay-singh-rathore.jpg'],
   [/sprick/i, '/assets/images/speakers/barbara-sprick.jpg'],
+  [/sundararajan/i, '/assets/images/speakers/srinivasan-sundararajan.jpg'],
 ];
 
 /** Cloudinary accounts whose images go through the Next.js optimiser. Keep in sync with remotePatterns in next.config.ts. */

@@ -99,5 +99,6 @@ See `.env.example`: `NEXT_PUBLIC_SITE_URL`, `SHEET_ID`, `SHEET_REVALIDATE_SECOND
 - Icons are `lucide-react`; brand logos (social links) are inline SVG in `src/components/brand-icons.tsx`.
 - Fonts use `next/font/google` (Inter, Newsreader), self-hosted at build time.
 - Sheet images use `SheetImage` (`next/image`): Cloudinary and local images are optimised, other hosts are served as-is.
+- An image cell in the sheet can hold a link, a path starting with `/`, or just a **file name** that lives in the repo (`imageSrc()` in `src/lib/format.ts`). A bare name such as `jane.jpg` is read from `public/assets/images/<folder>/`, where the folder depends on the column: `speakers` (speaker_image), `committee` (member_image), `welcome` (welcome_message_image), `places` (ptv_image), `gallery` (image_url), `registration` (reg_step_screenshot), `logos` (light_logo). `subfolder/name.jpg` is read from `public/assets/images/subfolder/`. `..` and other schemes are ignored.
 - Scroll animation is the CSS-only `reveal` utility (`animation-timeline: view()`); browsers without support show content immediately.
 - The header's collapse-on-scroll lives in `src/components/Header.tsx` and relies on `#hero` / `#page-hero` ids.

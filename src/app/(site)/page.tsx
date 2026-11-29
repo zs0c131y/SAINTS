@@ -18,7 +18,7 @@ import {
   fillOptions, getConferenceRange, getFaqs, getGallery, getOptions, getPlaces, getSpeakers,
   getTimeline, getTracks, getWelcomeMessages, realValue,
 } from '@/lib/content';
-import { fmtDate, isHttp, numberWord, pad2, sized } from '@/lib/format';
+import { fmtDate, imageSrc, isHttp, numberWord, pad2, sized } from '@/lib/format';
 import { richText, sanitize } from '@/lib/sanitize';
 import { HERO_LOGO, OG_IMAGE, SCHOOL_URL, SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL, VENUE_MAP } from '@/lib/site';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
@@ -106,7 +106,8 @@ async function HomeContent() {
     return fmtDate(d);
   };
   const trackWord = tracks.length ? numberWord(tracks.length) : 'four';
-  const heroLogo = isHttp(options.light_logo) ? sized(options.light_logo, 840) : HERO_LOGO;
+  const heroLogoSrc = imageSrc(options.light_logo, 'logos');
+  const heroLogo = heroLogoSrc ? sized(heroLogoSrc, 840) : HERO_LOGO;
   const footerNote = options.site_fullname || 'SAINTS 2027';
 
   const eventJsonLd = {
@@ -216,7 +217,7 @@ async function HomeContent() {
                 html={sanitize(r.welcome_message_text ?? '')}
                 by={r.welcome_message_by ?? ''}
                 sub={[r.welcome_message_role, r.welcome_message_designation, r.welcome_message_institute].filter(Boolean).join(' · ')}
-                image={isHttp(r.welcome_message_image) ? sized(r.welcome_message_image, 160) : undefined}
+                image={imageSrc(r.welcome_message_image, 'welcome') ? sized(imageSrc(r.welcome_message_image, 'welcome')!, 160) : undefined}
               />
             ))}
           </div>
@@ -325,9 +326,9 @@ async function HomeContent() {
               const linked = isHttp(r.ptv_link);
               const inner = (
                 <>
-                  {isHttp(r.ptv_image) && (
+                  {imageSrc(r.ptv_image, 'places') && (
                     <SheetImage
-                      src={sized(r.ptv_image, 640)} alt="" fill sizes="(min-width: 1100px) 25vw, (min-width: 768px) 33vw, 50vw"
+                      src={sized(imageSrc(r.ptv_image, 'places')!, 640)} alt="" fill sizes="(min-width: 1100px) 25vw, (min-width: 768px) 33vw, 50vw"
                       className="object-cover transition-transform duration-[600ms] ease-out group-hover/place:scale-105"
                     />
                   )}
@@ -354,7 +355,7 @@ async function HomeContent() {
             {gallery.map((r, i) => (
               <figure key={r.image_id ?? i} className="group relative aspect-[4/3] overflow-hidden rounded-[18px] bg-primary-50">
                 <SheetImage
-                  src={sized(r.image_url ?? '', 900)} alt={r.image_title ?? ''} fill sizes="(min-width: 768px) 25vw, 50vw"
+                  src={sized(imageSrc(r.image_url, 'gallery')!, 900)} alt={r.image_title ?? ''} fill sizes="(min-width: 768px) 25vw, 50vw"
                   className="object-cover transition-transform duration-[600ms] ease-out group-hover:scale-105"
                 />
                 {r.image_title && (

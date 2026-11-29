@@ -3,7 +3,7 @@ import SheetImage from '@/components/sheet-image';
 import { GroupLabel } from '@/components/site/page-parts';
 import { Section } from '@/components/site/typography';
 import { getCommittee } from '@/lib/content';
-import { groupBy, isHttp, sized } from '@/lib/format';
+import { groupBy, imageSrc, sized } from '@/lib/format';
 import { pageMetadata } from '@/lib/seo';
 
 
@@ -29,9 +29,9 @@ export default async function CommitteePage() {
               <ul className="grid gap-x-7 gap-y-3.5 sm:grid-cols-2 lg:grid-cols-3">
                 {list.map((m, i) => (
                   <li key={m.member_id ?? i} className="flex items-center gap-3.5">
-                    {isHttp(m.member_image) && (
+                    {imageSrc(m.member_image, 'committee') && (
                       <SheetImage
-                        src={sized(m.member_image, 160)} alt={m.member_fullname ?? ''} width={96} height={96} sizes="96px"
+                        src={sized(imageSrc(m.member_image, 'committee')!, 160)} alt={m.member_fullname ?? ''} width={96} height={96} sizes="96px"
                         className="size-24 shrink-0 rounded-[18px] object-cover object-top"
                       />
                     )}

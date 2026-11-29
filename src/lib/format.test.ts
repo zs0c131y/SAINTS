@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatRange, groupBy, isHttp, money, numberWord, parseDate, sized } from './format';
+import { formatRange, groupBy, imageSrc, isHttp, money, numberWord, parseDate, sized } from './format';
 
 describe('dates', () => {
   it('parses the sheet format M/D/YYYY', () => {
@@ -56,5 +56,15 @@ describe('helpers', () => {
     const g = groupBy([{ k: 'b', n: 1 }, { k: 'a', n: 2 }, { k: 'b', n: 3 }], (x) => x.k);
     expect(Array.from(g.keys())).toEqual(['b', 'a']);
     expect(g.get('b')).toHaveLength(2);
+  });
+});
+
+describe('imageSrc', () => {
+  it('resolves links, paths and file names; rejects anything unsafe', () => {
+    expect(imageSrc('https://a.b/c.png', 'speakers')).toBe('https://a.b/c.png');
+    expect(imageSrc('/x/y.png', 'speakers')).toBe('/x/y.png');
+    expect(imageSrc('jane.jpg', 'speakers')).toBe('/assets/images/speakers/jane.jpg');
+    expect(imageSrc('places/beach.webp', 'speakers')).toBe('/assets/images/places/beach.webp');
+    for (const bad of ['', '../x.png', 'a/../b.png', '//evil.com/x.png', 'javascript:alert(1)', 'notes.txt', undefined]) expect(imageSrc(bad, 'speakers')).toBeUndefined();
   });
 });

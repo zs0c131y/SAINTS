@@ -7,7 +7,7 @@ import { Eyebrow, Heading, Section } from '@/components/site/typography';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { getFees, getSteps } from '@/lib/content';
-import { isHttp, money, sized } from '@/lib/format';
+import { imageSrc, money, sized } from '@/lib/format';
 import { sanitize } from '@/lib/sanitize';
 import { pageMetadata } from '@/lib/seo';
 import { REGISTRATION_FORM } from '@/lib/site';
@@ -87,9 +87,9 @@ export default async function RegistrationPage() {
                 <div className="min-w-0">
                   <p className="pt-1.5 font-semibold leading-normal text-primary-950" dangerouslySetInnerHTML={{ __html: sanitize(r.reg_step_title ?? '') }} />
                   {r.reg_step_description && <p className="mt-1.5 leading-[1.6] text-muted-ink" dangerouslySetInnerHTML={{ __html: sanitize(r.reg_step_description) }} />}
-                  {isHttp(r.reg_step_screenshot) && (
+                  {imageSrc(r.reg_step_screenshot, 'registration') && (
                     <SheetImage
-                      src={sized(r.reg_step_screenshot, 900)} alt={`Step ${i + 1} screenshot`} width={900} height={560} sizes="(min-width: 768px) 640px, 90vw"
+                      src={sized(imageSrc(r.reg_step_screenshot, 'registration')!, 900)} alt={`Step ${i + 1} screenshot`} width={900} height={560} sizes="(min-width: 768px) 640px, 90vw"
                       className="mt-3.5 h-auto w-full max-w-[640px] border border-hairline"
                     />
                   )}
