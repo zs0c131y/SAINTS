@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import StatusPage, { statusAction } from '@/components/site/shell-status-page';
-import { CONTACT_EMAIL } from '@/lib/site';
+import StatusPage, { statusAction } from '@/components/site/status-page';
 
 export const metadata: Metadata = {
   title: 'Page not found',
@@ -12,7 +11,6 @@ export const metadata: Metadata = {
 export default function NotFound() {
   return (
     <StatusPage
-      full={{ supportEmail: CONTACT_EMAIL }}
       code="404"
       title="Page not found"
       lead="This link may be out of date, or the address may have been mistyped."
@@ -20,7 +18,7 @@ export default function NotFound() {
       shortcuts={[
         { href: '/registration', label: 'Registration' },
         { href: '/abstract', label: 'Submit an abstract' },
-        { href: '/#schedule', label: 'Schedule' },
+        { href: '/speakers', label: 'Speakers' },
       ]}
     />
   );

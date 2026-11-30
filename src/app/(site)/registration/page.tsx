@@ -1,17 +1,15 @@
 import Link from 'next/link';
 import { ArrowRight, ExternalLink } from 'lucide-react';
-import D from '@/components/D';
-import PageHero from '@/components/PageHero';
 import SheetImage from '@/components/sheet-image';
-import { Eyebrow, Heading, Section } from '@/components/site/typography';
+import D from '@/components/site/d';
+import PageHero from '@/components/site/page-hero';
+import { Section, SectionHead } from '@/components/site/section';
 import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
 import { getFees, getSteps } from '@/lib/content';
 import { imageSrc, money, sized } from '@/lib/format';
 import { sanitize } from '@/lib/sanitize';
 import { pageMetadata } from '@/lib/seo';
 import { REGISTRATION_FORM } from '@/lib/site';
-
 
 export const metadata = pageMetadata({
   title: 'Registration',
@@ -35,74 +33,69 @@ export default async function RegistrationPage() {
   return (
     <>
       <PageHero
-        reveal
         crumbs={[{ label: 'Home', href: '/' }, { label: 'Registration' }]}
         eyebrow="Join us"
-        title="Registration"
-        lead={<>Early bird rates apply until <D k="Early Bird Deadline" fb="20 November 2026" />.</>}
+        title={<>Reserve your <em>seat</em></>}
+        lead={<>Early bird rates apply until <D k="Early Bird Deadline" fb="20 November 2026" />. Registration closes on <D k="Final Registration" fb="31 December 2026" />.</>}
         actions={<>
-          <Button asChild size="lg"><Link href="#fees">View fees <ArrowRight data-arrow /></Link></Button>
-          <Button asChild variant="outline" size="lg"><Link href="/abstract">Submit Abstract</Link></Button>
+          <Button asChild size="lg"><Link href="#fees">View fees <ArrowRight data-arrow aria-hidden="true" /></Link></Button>
+          <Button asChild size="lg" variant="glass"><Link href="/abstract">Submit abstract</Link></Button>
         </>}
       />
 
       <Section id="fees">
-        <div className="reveal mb-12 max-w-2xl">
-          <Eyebrow>Registration</Eyebrow>
-          <Heading>Registration fees</Heading>
+        <SectionHead eyebrow="Fees" title={<>Registration <em>fees</em></>} lead="Choose the category that matches you. Fees are inclusive of taxes where applicable." />
+        <div className="reveal overflow-hidden rounded-3xl border border-line bg-white">
+          <div className="hidden grid-cols-[1.6fr_1fr_1fr] gap-4 border-b border-line bg-paper-2/60 px-8 py-4 font-mono text-[0.6875rem] tracking-[0.16em] text-mute uppercase sm:grid">
+            <span>Category</span><span>Early bird</span><span>Regular</span>
+          </div>
+          <ul className="divide-y divide-line">
+            {fees.map((f) => (
+              <li key={f.category} className="group grid grid-cols-2 items-baseline gap-x-4 gap-y-2 px-6 py-6 transition-colors hover:bg-paper sm:grid-cols-[1.6fr_1fr_1fr] sm:px-8">
+                <h3 className="col-span-2 text-lg font-semibold tracking-tight text-ink sm:col-span-1">{f.category}</h3>
+                <p className="font-display text-3xl text-ink">
+                  <span className="mb-0.5 block font-mono text-[0.625rem] tracking-[0.16em] text-mute uppercase sm:hidden">Early bird</span>
+                  {money(f.early, 'TBA')}
+                </p>
+                <p className="font-display text-3xl text-mute">
+                  <span className="mb-0.5 block font-mono text-[0.625rem] tracking-[0.16em] uppercase sm:hidden">Regular</span>
+                  {money(f.regular, 'TBA')}
+                </p>
+              </li>
+            ))}
+          </ul>
         </div>
-        <div className="grid gap-4 min-[560px]:grid-cols-2 min-[900px]:grid-cols-3 min-[1200px]:grid-cols-4">
-          {fees.map((f) => (
-            <Card key={f.category} className="reveal p-card-sm transition-colors duration-200 hover:border-primary-700">
-              <h3 className="min-h-[2.6em] text-base font-semibold leading-[1.3] tracking-[-0.006em] text-primary-950">{f.category}</h3>
-              <dl className="mt-4 grid">
-                <div className="flex items-baseline justify-between border-t border-[#efece4] py-2.5">
-                  <dt className="text-[0.6875rem] font-semibold uppercase leading-[1.3] tracking-[0.12em] text-[#8a8576]">Early bird</dt>
-                  <dd className="font-display text-[1.45rem] font-medium tabular-nums text-accent-600">{money(f.early, 'TBA')}</dd>
-                </div>
-                <div className="flex items-baseline justify-between border-t border-[#efece4] py-2.5">
-                  <dt className="text-[0.6875rem] font-semibold uppercase leading-[1.3] tracking-[0.12em] text-[#8a8576]">Regular</dt>
-                  <dd className="font-display text-[1.45rem] font-medium tabular-nums text-primary-700">{money(f.regular, 'TBA')}</dd>
-                </div>
-              </dl>
-            </Card>
-          ))}
-        </div>
-        <ul className="mt-8 space-y-1 text-sm text-gray-500">
-          <li>* All fees are inclusive of taxes where applicable.</li>
-          <li>* Early bird rates apply until <D k="Early Bird Deadline" fb="20 November 2026" />.</li>
-        </ul>
       </Section>
 
       {steps.length > 0 && (
-        <Section tone="paper" id="register" containerClassName="max-w-4xl">
-          <div className="reveal mb-10">
-            <Eyebrow>How to register</Eyebrow>
-            <Heading>Registration steps</Heading>
-          </div>
-          <ol className="grid gap-3.5">
-            {steps.map((r, i) => (
-              <li key={r.reg_step_id ?? i} className="reveal flex gap-[18px] border border-hairline bg-white p-card-sm">
-                <span className="grid size-10 shrink-0 place-items-center rounded-full bg-primary-950 text-base font-bold leading-none text-white tabular-nums">{i + 1}</span>
-                <div className="min-w-0">
-                  <p className="pt-1.5 font-semibold leading-normal text-primary-950" dangerouslySetInnerHTML={{ __html: sanitize(r.reg_step_title ?? '') }} />
-                  {r.reg_step_description && <p className="mt-1.5 leading-[1.6] text-muted-ink" dangerouslySetInnerHTML={{ __html: sanitize(r.reg_step_description) }} />}
-                  {imageSrc(r.reg_step_screenshot, 'registration') && (
-                    <SheetImage
-                      src={sized(imageSrc(r.reg_step_screenshot, 'registration')!, 900)} alt={`Step ${i + 1} screenshot`} width={900} height={560} sizes="(min-width: 768px) 640px, 90vw"
-                      className="mt-3.5 h-auto w-full max-w-[640px] border border-hairline"
-                    />
-                  )}
-                </div>
-              </li>
-            ))}
-          </ol>
-          <div id="registration-form" className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-3.5">
-            <Button asChild variant="navy" size="lg">
-              <a href={REGISTRATION_FORM} target="_blank" rel="noopener">Open the registration form <ExternalLink data-arrow /></a>
+        <Section tone="white" id="register" containerClassName="grid items-start gap-12 lg:grid-cols-[1fr_1.5fr] lg:gap-20">
+          <div className="lg:sticky lg:top-32">
+            <SectionHead className="mb-8 md:mb-8" eyebrow="How to register" title={<>Five <em>steps</em></>} lead="Pay the fee, download the receipt, then complete the registration form." />
+            <Button asChild size="lg" variant="ink" id="registration-form">
+              <a href={REGISTRATION_FORM} target="_blank" rel="noopener">Open registration form <ExternalLink aria-hidden="true" /></a>
             </Button>
-            <p className="text-sm text-muted-ink">Keep your payment receipt ready to upload.</p>
+            <p className="mt-3 text-sm text-mute">Keep your payment receipt ready to upload.</p>
           </div>
+          <ol className="grid gap-4">
+            {steps.map((r, i) => {
+              const shot = imageSrc(r.reg_step_screenshot, 'registration');
+              return (
+                <li key={r.reg_step_id ?? i} className="reveal flex gap-5 rounded-3xl border border-line bg-paper p-6 md:p-8">
+                  <span className="grid size-11 shrink-0 place-items-center rounded-full bg-ink font-mono text-sm text-signal">{String(i + 1).padStart(2, '0')}</span>
+                  <div className="min-w-0 flex-1">
+                    <p className="pt-2 text-lg leading-snug font-medium text-ink" dangerouslySetInnerHTML={{ __html: sanitize(r.reg_step_title ?? '') }} />
+                    {r.reg_step_description && <p className="mt-2 leading-relaxed text-body" dangerouslySetInnerHTML={{ __html: sanitize(r.reg_step_description) }} />}
+                    {shot && (
+                      <SheetImage
+                        src={sized(shot, 900)} alt={`Step ${i + 1} screenshot`} width={900} height={560} sizes="(min-width: 1024px) 560px, 90vw"
+                        className="mt-5 h-auto w-full max-w-xl rounded-2xl border border-line"
+                      />
+                    )}
+                  </div>
+                </li>
+              );
+            })}
+          </ol>
         </Section>
       )}
     </>

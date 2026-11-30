@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { Inter, Newsreader } from 'next/font/google';
+import { Geist, Geist_Mono, Instrument_Serif } from 'next/font/google';
 import Script from 'next/script';
 import type { ReactNode } from 'react';
 import { getOptions, realValue } from '@/lib/content';
@@ -8,10 +8,11 @@ import { APPLE_TOUCH_ICON, FAVICON_32, GTM_ID, OG_IMAGE, SITE_DESCRIPTION, SITE_
 
 import './globals.css';
 
-const inter = Inter({ subsets: ['latin', 'latin-ext'], weight: ['400', '500', '600', '700'], variable: '--font-inter', display: 'swap' });
-const newsreader = Newsreader({ subsets: ['latin', 'latin-ext'], axes: ['opsz'], variable: '--font-newsreader', display: 'swap' });
+const geist = Geist({ subsets: ['latin', 'latin-ext'], variable: '--font-geist', display: 'swap' });
+const geistMono = Geist_Mono({ subsets: ['latin'], variable: '--font-geist-mono', display: 'swap' });
+const instrument = Instrument_Serif({ subsets: ['latin', 'latin-ext'], weight: '400', style: ['normal', 'italic'], variable: '--font-instrument', display: 'swap' });
 
-export const viewport: Viewport = { width: 'device-width', initialScale: 1, themeColor: '#081330' };
+export const viewport: Viewport = { width: 'device-width', initialScale: 1, themeColor: '#070b1b' };
 
 export async function generateMetadata(): Promise<Metadata> {
   const o = await getOptions();
@@ -43,16 +44,10 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-/** Runs before first paint: flags the home page for the once-per-session splash. */
-const SPLASH_FLAG = `try{if(location.pathname==='/'&&!sessionStorage.getItem('splash'))document.documentElement.classList.add('splash-on')}catch(e){}`;
-
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" data-scroll-behavior="smooth" suppressHydrationWarning className={`${inter.variable} ${newsreader.variable}`}>
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: SPLASH_FLAG }} />
-      </head>
-      <body className="font-sans bg-white text-gray-800 antialiased">
+    <html lang="en" data-scroll-behavior="smooth" suppressHydrationWarning className={`${geist.variable} ${geistMono.variable} ${instrument.variable}`}>
+      <body className="font-sans antialiased">
         {GTM_ID && (
           <>
             <noscript>

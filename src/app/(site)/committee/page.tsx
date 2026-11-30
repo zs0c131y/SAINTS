@@ -1,11 +1,11 @@
-import PageHero from '@/components/PageHero';
 import SheetImage from '@/components/sheet-image';
-import { GroupLabel } from '@/components/site/page-parts';
-import { Section } from '@/components/site/typography';
+import PageHero from '@/components/site/page-hero';
+import { Section } from '@/components/site/section';
 import { getCommittee } from '@/lib/content';
 import { groupBy, imageSrc, sized } from '@/lib/format';
+import { initials } from '@/lib/people';
 import { pageMetadata } from '@/lib/seo';
-
+import { cn } from '@/lib/utils';
 
 export const metadata = pageMetadata({
   title: 'Organizing Committee',
@@ -19,28 +19,36 @@ export default async function CommitteePage() {
 
   return (
     <>
-      <PageHero crumbs={[{ label: 'Home', href: '/' }, { label: 'Organizing Committee' }]} eyebrow="Team" title="Organizing Committee" />
+      <PageHero
+        crumbs={[{ label: 'Home', href: '/' }, { label: 'Organizing Committee' }]}
+        eyebrow="The team"
+        title={<>The people <em>behind</em> SAINTS</>}
+        lead="Hosted by the School of Sciences at CHRIST (Deemed to be University), with advisors from universities and institutes around the world."
+      />
 
       {groups.length > 0 && (
-        <Section containerClassName="grid gap-10">
+        <Section containerClassName="grid gap-16">
           {groups.map(([role, list]) => (
-            <div key={role} className="reveal">
-              {role && <GroupLabel>{role}</GroupLabel>}
-              <ul className="grid gap-x-7 gap-y-3.5 sm:grid-cols-2 lg:grid-cols-3">
-                {list.map((m, i) => (
-                  <li key={m.member_id ?? i} className="flex items-center gap-3.5">
-                    {imageSrc(m.member_image, 'committee') && (
-                      <SheetImage
-                        src={sized(imageSrc(m.member_image, 'committee')!, 160)} alt={m.member_fullname ?? ''} width={96} height={96} sizes="96px"
-                        className="size-24 shrink-0 rounded-[18px] object-cover object-top"
-                      />
-                    )}
-                    <div>
-                      <p className="text-base font-semibold leading-[1.3] tracking-[-0.006em] text-primary-950">{m.member_fullname}</p>
-                      {m.member_designation && <p className="text-[0.8125rem] leading-[1.45] text-muted-ink">{m.member_designation}</p>}
-                    </div>
-                  </li>
-                ))}
+            <div key={role} className="reveal grid gap-6 border-t border-ink pt-6 lg:grid-cols-[1fr_3fr] lg:gap-16">
+              <h2 className="font-display text-3xl leading-tight text-ink">
+                {role || 'Members'} <span className="ml-1 font-mono text-xs tracking-widest text-mute">{String(list.length).padStart(2, '0')}</span>
+              </h2>
+              <ul className="grid gap-x-8 gap-y-6 sm:grid-cols-2 xl:grid-cols-3">
+                {list.map((m, i) => {
+                  const img = imageSrc(m.member_image, 'committee');
+                  const name = m.member_fullname ?? '';
+                  return (
+                    <li key={m.member_id ?? i} className="flex items-center gap-4">
+                      <span className={cn('relative grid size-16 shrink-0 place-items-center overflow-hidden rounded-full bg-ink font-display text-xl text-signal', img && 'size-20')}>
+                        {img ? <SheetImage src={sized(img, 200)} alt="" fill sizes="80px" className="object-cover object-top" /> : initials(name)}
+                      </span>
+                      <div>
+                        <p className="font-semibold tracking-tight text-ink">{name}</p>
+                        {m.member_designation && <p className="mt-0.5 text-sm leading-snug text-mute">{m.member_designation}</p>}
+                      </div>
+                    </li>
+                  );
+                })}
               </ul>
             </div>
           ))}

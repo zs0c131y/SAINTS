@@ -1,31 +1,32 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { ArrowRight, Calendar, Landmark, MapPin, SquareArrowOutUpRight } from 'lucide-react';
-import { Suspense, type ReactNode } from 'react';
-import D from '@/components/D';
+import { ArrowRight, ArrowUpRight, Award, BookOpen, Calendar, Check, GraduationCap, Lightbulb, MapPin, Presentation, Trophy } from 'lucide-react';
+import { Suspense } from 'react';
 import SheetImage from '@/components/sheet-image';
-import { HeroBackdrop } from '@/components/PageHero';
-import Countdown from '@/components/Countdown';
-import Splash from '@/components/Splash';
-import PartnersSection from '@/components/PartnersSection';
-import TrackCard from '@/components/TrackCard';
-import WelcomeMessage from '@/components/WelcomeMessage';
-import Collapsible from '@/components/Collapsible';
-import { BodyCopy, Eyebrow, Heading, Lead, Section } from '@/components/site/typography';
-import { CheckList } from '@/components/site/home-check-list';
-import { INLINE_LINK, LinkArrow } from '@/components/site/home-link-arrow';
+import CountUp from '@/components/site/count-up';
+import Countdown from '@/components/site/countdown';
+import D from '@/components/site/d';
+import Lattice from '@/components/site/lattice';
+import { LogoGrid, LogoTile } from '@/components/site/logo-wall';
+import Marquee from '@/components/site/marquee';
+import Programme, { type Day } from '@/components/site/programme';
+import { Eyebrow, Section, SectionHead } from '@/components/site/section';
+import SpeakerCard from '@/components/site/speaker-card';
+import TrackCard from '@/components/site/track-card';
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { academic, books, industry, journals } from '@/data/partners';
 import {
   fillOptions, getConferenceRange, getFaqs, getGallery, getOptions, getPlaces, getSpeakers,
   getTimeline, getTracks, getWelcomeMessages, realValue,
 } from '@/lib/content';
-import { fmtDate, imageSrc, isHttp, numberWord, pad2, sized } from '@/lib/format';
+import { fmtDate, imageSrc, isHttp, pad2, sized } from '@/lib/format';
+import { toPeople } from '@/lib/people';
 import { richText, sanitize } from '@/lib/sanitize';
-import { HERO_LOGO, OG_IMAGE, SCHOOL_URL, SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL, VENUE_MAP } from '@/lib/site';
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
-import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
+import { OG_IMAGE, SCHOOL_URL, SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL, VENUE_MAP } from '@/lib/site';
+import { trackTheme } from '@/lib/track-theme';
 import { cn } from '@/lib/utils';
-
 
 /** The sheet's site-wide SEO values apply to the home page; inner pages carry their own. */
 export async function generateMetadata(): Promise<Metadata> {
@@ -51,70 +52,68 @@ export async function generateMetadata(): Promise<Metadata> {
     },
   };
 }
-const DAY_PLANS = [
-  ['Registration', 'Inaugural session', 'Keynote lectures'],
-  ['Parallel technical sessions', 'Poster presentations', 'Workshops'],
-  ['Invited talks', 'Best Paper Awards', 'Valedictory session'],
+
+const TOPICS = ['Energy', 'Water', 'Health', 'Environment', 'Advanced Materials', 'Artificial Intelligence', 'Data Science', 'Sustainable Development'];
+
+const DAYS: Omit<Day, 'date'>[] = [
+  {
+    label: 'Day 1', theme: 'Opening and keynotes',
+    items: [
+      { title: 'Registration', note: 'On-site registration and welcome.' },
+      { title: 'Inaugural session', note: 'Lamp lighting, welcome addresses and the release of the Book of Abstracts.' },
+      { title: 'Keynote lectures', note: 'Plenary talks from leading scientists across the four tracks.' },
+    ],
+  },
+  {
+    label: 'Day 2', theme: 'Sessions, posters and workshops',
+    items: [
+      { title: 'Parallel technical sessions', note: 'Oral presentations, 10 minutes plus 5 for questions, run in parallel by track.' },
+      { title: 'Poster presentations', note: 'Dedicated poster sessions with time to meet experts and industry representatives.' },
+      { title: 'Workshops', note: 'Hands-on sessions and discussions.' },
+    ],
+  },
+  {
+    label: 'Day 3', theme: 'Invited talks and awards',
+    items: [
+      { title: 'Invited talks', note: 'Further invited lectures and track highlights.' },
+      { title: 'Awards', note: 'Best Oral, Best Poster, Best Thesis Pitch and Innovation awards.' },
+      { title: 'Valedictory session', note: 'Closing remarks and the way forward.' },
+    ],
+  },
 ];
 
-const AWARDS: [string, string | null][] = [
-  ['Best Paper Award', 'Cash prize of ₹5,000'],
-  ['Best Innovation Pitch Award', null],
-  ['Best PhD Thesis Award', 'Cash prize of ₹5,000'],
+const AWARDS = [
+  { icon: Trophy, title: 'Best Oral Presentation', text: 'The most outstanding talk, judged on scientific quality, originality and clarity.' },
+  { icon: Award, title: 'Best Poster Presentation', text: 'The most impactful poster, for excellence, innovation and communication.' },
+  { icon: GraduationCap, title: 'Best Thesis Pitch', text: 'Exceptional thesis work from postgraduate and doctoral researchers.' },
+  { icon: Lightbulb, title: 'Innovation Award', text: 'Technologies, prototypes and start-ups with societal or industrial impact.' },
 ];
-
-/** One cell of the quick-facts strip. */
-function Fact({ icon, label, children }: { icon: ReactNode; label: string; children: ReactNode }) {
-  return (
-    <div className="flex items-center gap-4 border-b border-[#ece9e0] p-card-sm min-[1100px]:border-r min-[1100px]:border-b-0">
-      <span className="grid w-6 shrink-0 place-items-center text-accent-600 [&>svg]:size-5" aria-hidden="true">{icon}</span>
-      <div>
-        <p className="text-[0.6875rem] leading-[1.3] font-semibold tracking-[0.12em] text-gray-500 uppercase">{label}</p>
-        <div className="mt-0.5 text-[0.9375rem] leading-[1.35] font-semibold text-primary-950">{children}</div>
-      </div>
-    </div>
-  );
-}
-
-/** A large figure with a caption, used in "Speakers and awards". */
-function Stat({ figure, label, sub }: { figure: ReactNode; label: string; sub: string }) {
-  return (
-    <li className="border-t-2 border-primary-950 pt-[18px]">
-      <p className="font-display text-[clamp(3rem,6.4vw,5rem)] leading-[0.95] font-medium tracking-[-0.03em] text-primary-950 tabular-nums">{figure}</p>
-      <h3 className="mt-3.5 text-base font-semibold tracking-[-0.006em] text-primary-950">{label}</h3>
-      <p className="mt-0.5 text-sm text-muted-ink">{sub}</p>
-    </li>
-  );
-}
-
-const sectionHead = 'reveal mb-12 max-w-2xl';
 
 async function HomeContent() {
-  const [options, conf, tracks, speakers, welcome, timeline, gallery, places, faqs] = await Promise.all([
+  const [options, conf, tracks, speakerRows, welcome, timeline, gallery, places, faqs] = await Promise.all([
     getOptions(), getConferenceRange(), getTracks(), getSpeakers(), getWelcomeMessages(),
     getTimeline(), getGallery(), getPlaces(), getFaqs(),
   ]);
+
+  const people = toPeople(speakerRows);
+  const featured = [...people].sort((a, b) => Number(b.photos.length > 0) - Number(a.photos.length > 0)).slice(0, 12);
 
   const countdownTarget = conf
     ? `${conf.start.getFullYear()}-${pad2(conf.start.getMonth() + 1)}-${pad2(conf.start.getDate())}T09:00:00+05:30`
     : '2027-01-06T09:00:00+05:30';
   const dayCount = conf ? Math.round((+conf.end - +conf.start) / 864e5) + 1 : 3;
-  const dayDate = (k: number) => {
-    if (!conf) return ['6 January 2027', '7 January 2027', '8 January 2027'][k - 1] ?? '';
-    const d = new Date(conf.start);
-    d.setDate(d.getDate() + k - 1);
-    return fmtDate(d);
-  };
-  const trackWord = tracks.length ? numberWord(tracks.length) : 'four';
-  const heroLogoSrc = imageSrc(options.light_logo, 'logos');
-  const heroLogo = heroLogoSrc ? sized(heroLogoSrc, 840) : HERO_LOGO;
-  const footerNote = options.site_fullname || 'SAINTS 2027';
+  const days: Day[] = DAYS.slice(0, dayCount).map((d, i) => {
+    const date = conf ? new Date(conf.start) : new Date(2027, 0, 6);
+    date.setDate(date.getDate() + i);
+    return { ...d, date: fmtDate(date) };
+  });
+  const tagline = options.site_tagline || 'Discovery to Scalable Solutions';
 
   const eventJsonLd = {
     '@context': 'https://schema.org', '@type': 'Event',
     name: 'SAINTS 2027: International Conference on Scientific Advances in Natural & Technological Sciences',
     alternateName: SITE_NAME,
-    description: `${SITE_DESCRIPTION} (theme: Discovery to Scalable Solutions)`,
+    description: `${SITE_DESCRIPTION} (theme: ${tagline})`,
     startDate: conf ? conf.start.toISOString().slice(0, 10) : '2027-01-06',
     endDate: conf ? conf.end.toISOString().slice(0, 10) : '2027-01-08',
     eventStatus: 'https://schema.org/EventScheduled',
@@ -130,259 +129,313 @@ async function HomeContent() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(eventJsonLd).replace(/</g, '\\u003c') }} />
-      <Splash />
 
-      {/* HERO */}
-      <section id="hero" className="relative -mt-(--header-h) flex items-end overflow-hidden bg-primary-950 pt-(--header-h) text-white sm:min-h-[92vh]">
-        <HeroBackdrop />
-        <div className="relative z-10 container mx-auto flex items-center justify-between gap-12 pt-10 pb-28 sm:pb-32">
-          <div className="max-w-3xl">
-            <Eyebrow light>International Conference</Eyebrow>
-            <h1 className="mt-5 mb-6 font-display text-[clamp(2.5rem,5.8vw,4.5rem)] leading-[1.02] font-medium tracking-[-0.024em] text-white text-balance">
-              Scientific Advances in Natural &amp; Technological Sciences
-            </h1>
-            <div className="mt-9 flex flex-col gap-3 sm:flex-row">
-              <Button asChild size="lg" className="max-sm:w-full"><Link href="/abstract">Submit Abstract <ArrowRight data-arrow aria-hidden="true" /></Link></Button>
-              <Button asChild variant="outline" size="lg" className="max-sm:w-full"><Link href="/#about">About the conference</Link></Button>
-            </div>
+      {/* ── HERO ─────────────────────────────────────────── */}
+      <section id="hero" className="on-dark grain relative isolate flex min-h-svh flex-col justify-end overflow-hidden bg-ink text-white">
+        <Lattice className="absolute inset-0 -z-10 size-full" />
+        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[radial-gradient(60%_50%_at_15%_105%,rgba(245,184,46,0.22),transparent),radial-gradient(45%_45%_at_90%_0%,rgba(56,189,248,0.14),transparent),linear-gradient(180deg,transparent_55%,rgba(7,11,27,0.9))]" />
+
+        <div className="wrap pt-40 pb-10 sm:pb-14">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <Badge variant="dark"><Calendar aria-hidden="true" /> <D k="Conference Dates" fb="6–8 January 2027" /></Badge>
+            <Badge variant="dark"><MapPin aria-hidden="true" /> Bangalore, India</Badge>
           </div>
 
-          <Link href="/" className="hidden w-[clamp(260px,28vw,420px)] shrink-0 drop-shadow-[0_12px_32px_rgba(0,0,0,0.45)] lg:flex" aria-label="SAINTS 2027 home">
-            <SheetImage src={heroLogo} alt={footerNote} width={840} height={333} sizes="420px" className="h-auto w-full object-contain" />
-          </Link>
+          <h1 className="mt-8 max-w-6xl font-display text-[clamp(3.6rem,11.5vw,10.5rem)] leading-[0.9] tracking-[-0.025em] text-white">
+            Discovery to <em className="text-signal">scalable</em> solutions
+          </h1>
+
+          <p className="mt-8 max-w-2xl text-lg leading-relaxed text-white/70 md:text-xl">
+            The International Conference on Scientific Advances in Natural &amp; Technological Sciences, hosted by the School of Sciences at CHRIST (Deemed to be University).
+          </p>
+
+          <div className="mt-9 flex flex-wrap gap-3">
+            <Button asChild size="lg"><Link href="/abstract">Submit abstract <ArrowRight data-arrow aria-hidden="true" /></Link></Button>
+            <Button asChild size="lg" variant="glass"><Link href="/registration">Register</Link></Button>
+          </div>
+
+          <div className="mt-14 flex flex-col gap-10 border-t border-white/12 pt-8 lg:mt-20 lg:flex-row lg:items-end lg:justify-between">
+            <div>
+              <p className="mb-4 font-mono text-[0.6875rem] tracking-[0.16em] text-white/45 uppercase">Doors open in</p>
+              <Countdown target={countdownTarget} />
+            </div>
+            <dl className="grid grid-cols-2 gap-x-10 gap-y-6 sm:grid-cols-4 lg:gap-x-14">
+              {[
+                { n: people.length, s: '', l: 'Speakers' },
+                { n: 33, s: '+', l: 'Countries' },
+                { n: tracks.length || 4, s: '', l: 'Tracks' },
+                { n: dayCount, s: '', l: 'Days' },
+              ].map((x) => (
+                <div key={x.l}>
+                  <dd className="font-display text-5xl leading-none text-white"><CountUp to={x.n} suffix={x.s} /></dd>
+                  <dt className="mt-2 font-mono text-[0.6875rem] tracking-[0.16em] text-white/45 uppercase">{x.l}</dt>
+                </div>
+              ))}
+            </dl>
+          </div>
         </div>
       </section>
 
-      {/* Quick facts (overlaps the hero) */}
-      <div className="relative z-20 container mx-auto -mt-16 sm:-mt-20">
-        <div className="reveal grid bg-white shadow-[0_24px_48px_-24px_rgba(8,19,48,0.35)] md:max-[1099px]:grid-cols-2 min-[1100px]:grid-cols-[1fr_1fr_1fr_1.25fr]">
-          <Fact icon={<Calendar />} label="Date"><D k="Conference Dates" fb="6–8 January 2027" /></Fact>
-          <Fact icon={<MapPin />} label="Venue">
-            <a className="block leading-[1.35] transition-colors hover:text-primary-700 hover:underline hover:underline-offset-[3px]" href={VENUE_MAP} target="_blank" rel="noopener">
-              CHRIST (Deemed to be University), Bangalore, India <SquareArrowOutUpRight className="ml-1 inline size-2.5 text-accent-600" aria-hidden="true" />
-            </a>
-          </Fact>
-          <Fact icon={<Landmark />} label="Organised by">
-            <a href={SCHOOL_URL} target="_blank" rel="noopener" className={INLINE_LINK}>School of Sciences</a>
-          </Fact>
-          <Countdown target={countdownTarget} />
-        </div>
+      {/* ── TOPICS TICKER ────────────────────────────────── */}
+      <div className="overflow-hidden bg-signal py-5 text-ink" aria-label={`Topics: ${TOPICS.join(', ')}`}>
+        <Marquee gap="gap-10">
+          {TOPICS.map((t) => (
+            <span key={t} className="flex items-center gap-10 font-display text-3xl whitespace-nowrap sm:text-4xl">
+              {t} <span aria-hidden="true" className="text-xl">✦</span>
+            </span>
+          ))}
+        </Marquee>
       </div>
 
-      {/* ABOUT */}
-      <Section id="about">
-        <div className="reveal max-w-3xl">
-          <Eyebrow>About the conference</Eyebrow>
-          <Heading>Discovery to Scalable Solutions</Heading>
-          <Lead>
-            SAINTS is the International Conference on Scientific Advances in Natural &amp; Technological Sciences, hosted by the{' '}
-            <a href={SCHOOL_URL} target="_blank" rel="noopener" className={INLINE_LINK}>School of Sciences</a> at CHRIST (Deemed to be University), Bangalore.
-            The 2027 edition takes place on <D k="Conference Dates" fb="6–8 January 2027" />.
-          </Lead>
-          <BodyCopy>
-            The programme has plenary lectures, parallel technical sessions, poster presentations and workshops, organised in {trackWord} tracks.
-          </BodyCopy>
-          <LinkArrow href="/#speakers" className="mt-2">See the tracks</LinkArrow>
+      {/* ── ABOUT ────────────────────────────────────────── */}
+      <Section id="about" containerClassName="grid gap-12 lg:grid-cols-[1.15fr_1fr] lg:gap-24">
+        <div className="reveal">
+          <Eyebrow className="mb-6">About SAINTS</Eyebrow>
+          <p className="font-display text-[clamp(2rem,4.2vw,3.6rem)] leading-[1.12] text-ink">
+            One platform for the people turning <em className="text-signal-deep">discoveries</em> in the natural and technological sciences into solutions that scale.
+          </p>
         </div>
-
-        <div className="reveal mt-[calc(var(--spacing-section)*0.7)]">
-          <Eyebrow>Speakers and awards</Eyebrow>
-          <div className="mt-[26px] grid items-start gap-[clamp(28px,5vw,72px)] min-[900px]:grid-cols-2">
-            <ul className="grid grid-cols-2 gap-6">
-              <Stat figure={speakers.length || 95} label="Speakers" sub={`Across ${trackWord} tracks`} />
-              <Stat figure="33+" label="Countries" sub="Represented" />
-            </ul>
-            <ul>
-              {AWARDS.map(([name, prize]) => (
-                <li key={name} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-hairline py-[18px] first:border-t-2 first:border-t-primary-950">
-                  <span className="font-display text-[1.3rem] leading-[1.2] font-semibold tracking-[-0.008em] text-primary-950">{name}</span>
-                  {prize && <b className="text-sm font-semibold text-accent-600">{prize}</b>}
-                </li>
-              ))}
-            </ul>
+        <div className="reveal grid content-start gap-6 text-lg leading-relaxed text-body lg:pt-14">
+          <p>
+            SAINTS brings together researchers, academicians, industry professionals, innovators and students for three days at{' '}
+            <a href={SCHOOL_URL} target="_blank" rel="noopener" className="inline-link">the School of Sciences</a>, CHRIST (Deemed to be University), Bangalore.
+          </p>
+          <p>
+            Plenary lectures, parallel technical sessions, poster presentations and workshops are organised in {tracks.length || 4} tracks, with a shared aim: interdisciplinary collaboration and a global exchange of ideas on energy, water, health, environment, advanced materials and AI.
+          </p>
+          <div className="flex flex-wrap gap-3 pt-2">
+            <Button asChild variant="ink"><Link href="/#tracks">Explore the tracks <ArrowRight data-arrow aria-hidden="true" /></Link></Button>
+            <Button asChild variant="outline"><Link href="/committee">Meet the committee</Link></Button>
           </div>
         </div>
-
-        <PartnersSection />
       </Section>
 
-      {/* WELCOME MESSAGES (sheet: welcome_messages) */}
-      {welcome.length > 0 && (
-        <Section id="welcome" tone="paper">
-          <div className={sectionHead}><Heading>Welcome messages</Heading></div>
-          <div className="grid gap-6 lg:grid-cols-2">
-            {welcome.map((r, i) => (
-              <WelcomeMessage
-                key={r.welcome_message_id ?? i}
-                html={sanitize(r.welcome_message_text ?? '')}
-                by={r.welcome_message_by ?? ''}
-                sub={[r.welcome_message_role, r.welcome_message_designation, r.welcome_message_institute].filter(Boolean).join(' · ')}
-                image={imageSrc(r.welcome_message_image, 'welcome') ? sized(imageSrc(r.welcome_message_image, 'welcome')!, 160) : undefined}
-              />
-            ))}
+      {/* ── TRACKS ───────────────────────────────────────── */}
+      {tracks.length > 0 && (
+        <Section id="tracks" tone="ink">
+          <SectionHead
+            tone="dark" eyebrow="Four tracks" title={<>Four ways into <em>one</em> conference</>}
+            lead="Each track has its own plenary speakers and sessions. Pick one to see who is speaking and how the days are organised."
+          />
+          <div className="reveal grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+            {tracks.map((t, i) => <TrackCard key={t.id} id={t.id} index={i} title={t.title} theme={t.theme} count={t.count} />)}
           </div>
         </Section>
       )}
 
-      {/* KEY DATES (sheet: important_dates) */}
+      {/* ── SPEAKERS ─────────────────────────────────────── */}
+      {featured.length > 0 && (
+        <Section id="speakers" className="overflow-hidden">
+          <SectionHead
+            eyebrow="Plenary speakers" title={<><em>{people.length}</em> voices from around the world</>}
+            action={<Button asChild variant="outline"><Link href="/speakers">All {people.length} speakers <ArrowRight data-arrow aria-hidden="true" /></Link></Button>}
+          />
+          <div className="rail -mx-(--spacing-gutter) flex snap-x snap-mandatory gap-5 overflow-x-auto px-(--spacing-gutter) pb-4">
+            {featured.map((p) => (
+              <div key={p.name} className="w-56 shrink-0 snap-start sm:w-64">
+                <SpeakerCard person={p} sizes="256px" />
+              </div>
+            ))}
+            <Link href="/speakers" className="group flex w-56 shrink-0 snap-start flex-col justify-between rounded-2xl bg-ink p-6 text-white sm:w-64">
+              <span className="font-mono text-xs tracking-[0.16em] text-signal uppercase">And more</span>
+              <span className="font-display text-4xl leading-tight">Meet every speaker <ArrowUpRight className="inline size-7 transition-transform duration-300 group-hover:translate-x-1 group-hover:-translate-y-1" aria-hidden="true" /></span>
+            </Link>
+          </div>
+        </Section>
+      )}
+
+      {/* ── KEY DATES ────────────────────────────────────── */}
       {timeline.length > 0 && (
-        <Section id="dates" tone="navy">
-          <div className="reveal mb-14 max-w-2xl"><Heading className="text-white">Key dates</Heading></div>
-          <ol className="relative max-w-5xl before:absolute before:top-[18px] before:bottom-[18px] before:left-[26px] before:w-0.5 before:-translate-x-1/2 before:bg-white/30 sm:before:left-[calc(20px+15rem+14px)]">
+        <Section id="dates" tone="white" containerClassName="grid gap-12 lg:grid-cols-[1fr_1.6fr] lg:gap-24">
+          <div className="lg:sticky lg:top-32 lg:self-start">
+            <SectionHead className="mb-8 md:mb-8" eyebrow="Key dates" title={<>Mark your <em>calendar</em></>} lead="Everything from the opening of abstract submission to the final day of the conference." />
+            <Button asChild><Link href="/abstract">Submit abstract <ArrowRight data-arrow aria-hidden="true" /></Link></Button>
+          </div>
+          <ol className="relative">
             {timeline.map((t) => (
               <li
                 key={t.title}
                 className={cn(
-                  'relative grid grid-cols-[28px_1fr] items-center gap-y-0.5 border-b border-white/12 px-3 py-3.5 transition-colors hover:bg-white/5 sm:grid-cols-[15rem_28px_1fr] sm:px-5 sm:py-4',
-                  t.isPast && 'opacity-50',
-                  t.isKey && 'border-accent-400 bg-accent-400 hover:bg-accent-400',
+                  'reveal relative grid grid-cols-[1fr_auto] items-center gap-x-6 gap-y-1 border-b border-line py-6 pl-0 sm:py-7',
+                  t.isPast && 'opacity-45',
+                  t.isKey && 'my-3 rounded-3xl border-0 bg-ink px-6 text-white sm:px-8',
                 )}
               >
-                <span
-                  className={cn(
-                    'relative col-start-1 row-span-2 row-start-1 size-[11px] self-center justify-self-center rounded-full border-2 border-accent-400 bg-primary-950 sm:col-start-2 sm:row-span-1',
-                    (t.isPast || t.isNext) && 'bg-accent-400',
-                    t.isKey && 'border-primary-950 bg-primary-950',
-                  )}
-                  aria-hidden="true"
-                >
-                  {t.isNext && <span className="absolute -inset-0.5 animate-ping rounded-full bg-accent-400/60 motion-reduce:hidden" />}
-                </span>
-                <p className={cn('col-start-2 row-start-1 font-display text-[clamp(1.2rem,2vw,1.5rem)] leading-[1.2] font-medium tracking-[-0.008em] text-white sm:col-start-1', t.isKey && 'text-primary-950')}>
-                  {t.text}
-                </p>
-                <h3 className={cn('col-start-2 row-start-2 flex flex-wrap items-center gap-3 text-xs leading-[1.3] font-semibold tracking-[0.12em] text-accent-400 uppercase sm:col-start-3 sm:row-start-1 sm:ml-3.5', t.isKey && 'text-primary-950')}>
-                  {t.title}
-                  {t.isNext && <span className="inline-block rounded-full bg-accent-400 px-[9px] py-0.5 text-[0.6875rem] font-bold tracking-[0.08em] text-primary-950">Next</span>}
-                </h3>
+                <div>
+                  <p className={cn('font-display text-[clamp(1.6rem,3vw,2.4rem)] leading-tight', t.isKey ? 'text-signal' : 'text-ink')}>{t.text}</p>
+                  <h3 className={cn('mt-1 text-[0.95rem] font-medium', t.isKey ? 'text-white/80' : 'text-mute')}>{t.title}</h3>
+                </div>
+                {t.isNext ? (
+                  <Badge variant="signal"><span className="relative flex size-2"><span className="absolute inset-0 animate-pulse-ring rounded-full bg-ink/50 motion-reduce:hidden" /><span className="relative size-2 rounded-full bg-ink" /></span> Next</Badge>
+                ) : t.isPast ? (
+                  <Check className="size-5 text-mute" aria-label="Passed" />
+                ) : null}
               </li>
             ))}
           </ol>
         </Section>
       )}
 
-      {/* TRACKS & SPEAKERS (sheet: tracks, speakers) */}
-      {tracks.length > 0 && (
-        <Section id="speakers">
-          <div className="reveal mb-12 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-            <div className="max-w-2xl"><Heading className="mb-0">Tracks and speakers</Heading></div>
-            <p className="max-w-md text-gray-600">Select a track to see its speakers and schedule.</p>
+      {/* ── PROGRAMME ────────────────────────────────────── */}
+      <Section id="programme">
+        <SectionHead
+          eyebrow="Programme" title={<>Three days, <em>one</em> programme</>}
+          lead={<>The detailed programme is announced on <D k="Program Announcement" fb="20 December 2026" />.</>}
+        />
+        <div className="reveal"><Programme days={days} /></div>
+      </Section>
+
+      {/* ── AWARDS + PUBLICATIONS ────────────────────────── */}
+      <Section id="publications" tone="ink">
+        <SectionHead
+          tone="dark" eyebrow="Recognition and publication" title={<>Your work, <em>on the record</em></>}
+          lead="Every accepted abstract is published in the SAINTS 2027 Book of Abstracts, and the best work is recognised on stage."
+        />
+        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+          {AWARDS.map(({ icon: Icon, title, text }) => (
+            <div key={title} className="reveal rounded-3xl border border-white/10 bg-white/[0.04] p-7 backdrop-blur transition-colors duration-300 hover:border-signal/50 hover:bg-white/[0.07]">
+              <span className="grid size-12 place-items-center rounded-2xl bg-signal text-ink"><Icon className="size-5" aria-hidden="true" /></span>
+              <h3 className="mt-8 text-xl font-semibold tracking-tight text-white">{title}</h3>
+              <p className="mt-2 text-[0.95rem] leading-relaxed text-white/60">{text}</p>
+            </div>
+          ))}
+        </div>
+
+        <div className="reveal mt-16 grid gap-10 lg:grid-cols-[1fr_1.4fr] lg:gap-20">
+          <div>
+            <p className="inline-flex items-center gap-2 font-mono text-xs tracking-[0.16em] text-signal uppercase"><BookOpen className="size-4" aria-hidden="true" /> Publications</p>
+            <ul className="mt-6 grid gap-4 text-lg text-white/80">
+              {['Book of Abstracts with an ISBN', 'Conference proceedings and edited books', 'Special issues of partner journals'].map((t) => (
+                <li key={t} className="flex gap-3"><Check className="mt-1.5 size-4 shrink-0 text-signal" aria-hidden="true" /> {t}</li>
+              ))}
+            </ul>
+            <p className="mt-6 text-sm text-white/50">Selected papers may be invited, subject to peer review.</p>
+            <Button asChild variant="glass" className="mt-8"><Link href="/abstract#publication">Publication details <ArrowRight data-arrow aria-hidden="true" /></Link></Button>
           </div>
-          <div className="grid gap-3.5 sm:max-[1099px]:grid-cols-2 min-[1100px]:grid-cols-4">
-            {tracks.map((t, i) => <TrackCard key={t.id} track={t} index={i} />)}
+          <div className="grid gap-3">
+            <LogoGrid logos={journals} className="lg:grid-cols-3" />
+            <LogoGrid logos={books} className="grid-cols-3 lg:grid-cols-3" />
+          </div>
+        </div>
+      </Section>
+
+      {/* ── PARTNERS ─────────────────────────────────────── */}
+      <Section id="partners" tone="white" className="overflow-hidden">
+        <SectionHead eyebrow="Partners" title={<>{academic.length} institutions, <em>one</em> community</>} lead="Academic and industry partners from around the world." />
+        <div className="grid gap-4">
+          <Marquee gap="gap-4">
+            {academic.slice(0, Math.ceil(academic.length / 2)).map((l) => <LogoTile key={l.src} logo={l} className="border border-line" />)}
+          </Marquee>
+          <Marquee reverse gap="gap-4">
+            {academic.slice(Math.ceil(academic.length / 2)).map((l) => <LogoTile key={l.src} logo={l} className="border border-line" />)}
+          </Marquee>
+        </div>
+        {industry.length > 0 && (
+          <div className="reveal mt-16 flex flex-col gap-6 md:flex-row md:items-center md:gap-12">
+            <p className="font-mono text-xs tracking-[0.16em] whitespace-nowrap text-mute uppercase">Industry partners</p>
+            <ul className="flex flex-wrap gap-3">
+              {industry.map((l) => <li key={l.src}><LogoTile logo={l} className="border border-line" /></li>)}
+            </ul>
+          </div>
+        )}
+      </Section>
+
+      {/* ── WELCOME ──────────────────────────────────────── */}
+      {welcome.length > 0 && (
+        <Section id="welcome">
+          <SectionHead eyebrow="Welcome" title={<>A note from <em>our hosts</em></>} />
+          <div className="grid gap-5 lg:grid-cols-2">
+            {welcome.map((r, i) => {
+              const img = imageSrc(r.welcome_message_image, 'welcome');
+              return (
+                <figure key={r.welcome_message_id ?? i} className="reveal flex flex-col rounded-3xl border border-line bg-white p-7 md:p-10">
+                  <blockquote className="text-[1.05rem] leading-relaxed text-body" dangerouslySetInnerHTML={{ __html: sanitize(r.welcome_message_text ?? '') }} />
+                  <figcaption className="mt-auto flex items-center gap-4 border-t border-line pt-6">
+                    {img && <SheetImage src={sized(img, 160)} alt="" width={64} height={64} className="size-16 rounded-full object-cover object-top" />}
+                    <div>
+                      <p className="font-semibold text-ink">{r.welcome_message_by}</p>
+                      <p className="text-sm text-mute">{[r.welcome_message_role, r.welcome_message_designation, r.welcome_message_institute].filter(Boolean).join(' · ')}</p>
+                    </div>
+                  </figcaption>
+                </figure>
+              );
+            })}
           </div>
         </Section>
       )}
 
-      {/* ABSTRACT SUBMISSION + PUBLICATIONS */}
-      <Section id="abstract" tone="paper" containerClassName="grid gap-6 lg:grid-cols-2">
-        <Card className="reveal p-card">
-          <Eyebrow className="self-start">Call for abstracts</Eyebrow>
-          <Heading level={3} className="mt-2.5 mb-3.5">Submit your research</Heading>
-          <BodyCopy>Original, unpublished work across all four tracks is welcome. Submit an abstract for oral or poster presentation.</BodyCopy>
-          <CheckList items={[
-            <>Deadline: <D k="Abstract Deadline" fb="25 November 2026" /></>,
-            'Oral and poster presentation formats',
-            'Peer-reviewed by the scientific committee',
-          ]} />
-          <Button asChild variant="navy" className="mt-6 self-start px-6 py-3.5"><Link href="/abstract">Submit Abstract <ArrowRight data-arrow aria-hidden="true" /></Link></Button>
-        </Card>
-
-        <Card id="publications" className="reveal p-card">
-          <Eyebrow className="self-start">Publications</Eyebrow>
-          <Heading level={3} className="mt-2.5 mb-3.5">Book of Abstracts &amp; journals</Heading>
-          <BodyCopy>Every accepted abstract is published in the SAINTS 2027 Book of Abstracts. Selected papers may be invited to conference proceedings, edited books or special issues of partner journals, subject to peer review.</BodyCopy>
-          <CheckList items={['Book of abstracts with an ISBN', 'Conference proceedings and edited books', 'Special issues of partner journals']} />
-          <LinkArrow href="/abstract#publication" className="mt-6 self-start">Publication details</LinkArrow>
-        </Card>
-      </Section>
-
-      {/* SCHEDULE */}
-      <Section id="schedule">
-        <div className={sectionHead}>
-          <Eyebrow>Programme</Eyebrow>
-          <Heading>Three days at a glance</Heading>
-        </div>
-        <div className="grid gap-6 md:grid-cols-3">
-          {DAY_PLANS.map((items, i) => (i + 1 > dayCount ? null : (
-            <Card key={i} className="reveal p-card transition-colors duration-300 hover:border-primary-700">
-              <p className="text-xs leading-[1.3] font-semibold tracking-[0.12em] text-accent-600 uppercase">Day {i + 1}</p>
-              <p className="mt-1.5 mb-[18px] font-display text-[1.6rem] leading-[1.2] font-medium tracking-[-0.012em] text-primary-950 text-balance">{dayDate(i + 1)}</p>
-              <ul className="grid gap-2.5 border-t border-[#ece9e0] pt-4 text-[0.9375rem] text-muted-ink">
-                {items.map((it) => <li key={it}>{it}</li>)}
-              </ul>
-            </Card>
-          )))}
-        </div>
-        <p className="mt-6 text-sm text-gray-500">The detailed programme will be published on <D k="Program Announcement" fb="20 December 2026" />.</p>
-      </Section>
-
-      {/* PLACES TO VISIT (sheet: places_to_visit) */}
+      {/* ── VISIT ────────────────────────────────────────── */}
       {places.length > 0 && (
-        <Section id="visit" tone="paper">
-          <div className={sectionHead}><Heading>Places to visit</Heading></div>
-          <Collapsible className="grid grid-cols-2 gap-3.5 md:max-[1099px]:grid-cols-3 min-[1100px]:grid-cols-4" limit={4}>
+        <Section id="visit" tone="ink">
+          <SectionHead
+            tone="dark" eyebrow="Venue and city" title={<>Come for the science, <em>stay for Bengaluru</em></>}
+            lead="The conference is held at CHRIST (Deemed to be University) in the heart of Bangalore. Here is what is worth a detour."
+            action={<Button asChild><a href={VENUE_MAP} target="_blank" rel="noopener">Open venue map <ArrowUpRight data-arrow aria-hidden="true" /></a></Button>}
+          />
+          <ul className="grid grid-cols-2 gap-3 md:grid-cols-4">
             {places.map((r, i) => {
-              const linked = isHttp(r.ptv_link);
+              const src = imageSrc(r.ptv_image, 'places');
               const inner = (
                 <>
-                  {imageSrc(r.ptv_image, 'places') && (
-                    <SheetImage
-                      src={sized(imageSrc(r.ptv_image, 'places')!, 640)} alt="" fill sizes="(min-width: 1100px) 25vw, (min-width: 768px) 33vw, 50vw"
-                      className="object-cover transition-transform duration-[600ms] ease-out group-hover/place:scale-105"
-                    />
-                  )}
-                  <div className="absolute inset-x-0 bottom-0 bg-linear-to-t from-primary-950/85 to-transparent px-4 pt-9 pb-3.5 text-white">
-                    <h3 className="text-[0.9375rem] leading-[1.3] font-semibold tracking-[-0.006em]">{r.ptv_title}</h3>
-                    {r.ptv_desc && <p className="mt-0.5 text-[0.8125rem] opacity-85">{r.ptv_desc}</p>}
-                  </div>
+                  {src && <SheetImage src={sized(src, 640)} alt="" fill sizes="(min-width: 768px) 25vw, 50vw" className="object-cover transition-transform duration-700 ease-out-expo group-hover/place:scale-105" />}
+                  <div aria-hidden="true" className="absolute inset-0 bg-linear-to-t from-ink/85 via-ink/10 to-transparent" />
+                  <h3 className="absolute inset-x-5 bottom-4 flex items-end justify-between gap-2 text-base leading-snug font-semibold text-white">
+                    {r.ptv_title}
+                    {isHttp(r.ptv_link) && <ArrowUpRight className="size-4 shrink-0 opacity-0 transition-opacity group-hover/place:opacity-100" aria-hidden="true" />}
+                  </h3>
                 </>
               );
-              const cls = 'group/place reveal relative block aspect-[4/3] overflow-hidden rounded-[18px] bg-primary-50';
-              return linked
-                ? <a key={r.ptv_id ?? i} href={r.ptv_link} target="_blank" rel="noopener" className={cls}>{inner}</a>
-                : <div key={r.ptv_id ?? i} className={cls}>{inner}</div>;
+              const cls = 'group/place reveal relative block aspect-4/5 overflow-hidden rounded-3xl bg-ink-3';
+              return (
+                <li key={r.ptv_id ?? i}>
+                  {isHttp(r.ptv_link)
+                    ? <a href={r.ptv_link} target="_blank" rel="noopener" className={cls}>{inner}</a>
+                    : <div className={cls}>{inner}</div>}
+                </li>
+              );
             })}
-          </Collapsible>
+          </ul>
         </Section>
       )}
 
-      {/* GALLERY (sheet: gallery_images) */}
+      {/* ── GALLERY ──────────────────────────────────────── */}
       {gallery.length > 0 && (
         <Section id="gallery">
-          <div className={sectionHead}><Heading>From previous editions</Heading></div>
-          <div className="reveal grid grid-cols-2 gap-3 md:grid-cols-4">
+          <SectionHead eyebrow="Previous editions" title={<>Moments from <em>SAINTS</em></>} />
+          <ul className="grid auto-rows-[14rem] grid-cols-2 gap-3 md:auto-rows-[17rem] md:grid-cols-4">
             {gallery.map((r, i) => (
-              <figure key={r.image_id ?? i} className="group relative aspect-[4/3] overflow-hidden rounded-[18px] bg-primary-50">
+              <li key={r.image_id ?? i} className={cn('group reveal relative overflow-hidden rounded-3xl bg-ink-3', i % 6 === 0 && 'md:col-span-2 md:row-span-2', i % 6 === 3 && 'md:col-span-2')}>
                 <SheetImage
-                  src={sized(imageSrc(r.image_url, 'gallery')!, 900)} alt={r.image_title ?? ''} fill sizes="(min-width: 768px) 25vw, 50vw"
-                  className="object-cover transition-transform duration-[600ms] ease-out group-hover:scale-105"
+                  src={sized(imageSrc(r.image_url, 'gallery')!, 1100)} alt={r.image_title ?? ''} fill sizes="(min-width: 768px) 50vw, 50vw"
+                  className="object-cover transition-transform duration-700 ease-out-expo group-hover:scale-105"
                 />
                 {r.image_title && (
-                  <figcaption className="absolute inset-x-0 bottom-0 bg-linear-to-t from-primary-950/80 to-transparent px-3.5 pt-7 pb-3 text-[0.8125rem] font-semibold text-white">
-                    {r.image_title}
-                  </figcaption>
+                  <>
+                    <div aria-hidden="true" className="absolute inset-0 bg-linear-to-t from-ink/70 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
+                    <p className="absolute bottom-4 left-5 text-sm font-medium text-white opacity-0 transition-opacity duration-300 group-hover:opacity-100">{r.image_title}</p>
+                  </>
                 )}
-              </figure>
+              </li>
             ))}
-          </div>
+          </ul>
         </Section>
       )}
 
-      {/* FAQ (sheet: faqs) */}
+      {/* ── FAQ ──────────────────────────────────────────── */}
       {faqs.length > 0 && (
-        <Section id="faq" tone="paper">
-          <div className="reveal mb-10"><Heading>Frequently asked questions</Heading></div>
-          <Accordion type="single" collapsible className="grid gap-2.5">
+        <Section id="faq" tone="white" containerClassName="grid gap-12 lg:grid-cols-[1fr_1.7fr] lg:gap-24">
+          <div className="lg:sticky lg:top-32 lg:self-start">
+            <SectionHead className="mb-0 md:mb-0" eyebrow="FAQ" title={<>Good <em>questions</em></>} lead="Can't find what you need? Write to us and we will get back to you." />
+            <Button asChild variant="outline" className="mt-8"><a href="mailto:saints@christuniversity.in">saints@christuniversity.in</a></Button>
+          </div>
+          <Accordion type="single" collapsible className="border-t border-line">
             {faqs.map((r, i) => (
-              <AccordionItem
-                key={r.faq_id ?? i} value={r.faq_id ?? String(i)}
-                className="reveal border border-hairline bg-white last:border-b data-[state=open]:border-primary-700"
-              >
-                <AccordionTrigger className="relative w-full cursor-pointer py-[18px] pr-14 pl-[22px] text-[1.0625rem] leading-[1.4] font-semibold text-primary-950 after:absolute after:top-1/2 after:right-[22px] after:-translate-y-1/2 after:text-[22px] after:font-normal after:text-accent-600 after:transition-transform after:duration-300 after:content-['+'] data-[state=open]:after:rotate-45">
+              <AccordionItem key={r.faq_id ?? i} value={r.faq_id ?? String(i)} className="border-line">
+                <AccordionTrigger className="group cursor-pointer items-center py-6 text-left text-lg font-semibold tracking-tight text-ink transition-colors hover:text-signal-deep">
                   {r.faq_question}
+                  <span aria-hidden="true" className="grid size-8 shrink-0 place-items-center rounded-full border border-line text-xl leading-none font-normal transition-transform duration-300 group-data-[state=open]:rotate-45 group-data-[state=open]:border-ink group-data-[state=open]:bg-ink group-data-[state=open]:text-white">+</span>
                 </AccordionTrigger>
-                <AccordionContent className="max-w-[70ch] px-[22px] pb-5 leading-[1.65] text-muted-ink">
+                <AccordionContent className="max-w-2xl pb-6 leading-relaxed text-body">
                   <div dangerouslySetInnerHTML={{ __html: richText(r.faq_answer ?? '') }} />
                 </AccordionContent>
               </AccordionItem>
@@ -391,17 +444,33 @@ async function HomeContent() {
         </Section>
       )}
 
-      {/* REGISTER CTA */}
-      <Section id="join" tone="navy" containerClassName="reveal text-center">
-        <Heading className="text-white">Take part in SAINTS 2027</Heading>
-        <p className="mb-9 text-lg text-white/75">
-          Abstracts are accepted until <D k="Abstract Deadline" fb="25 November 2026" />. Registration closes on <D k="Final Registration" fb="31 December 2026" />.
-        </p>
-        <div className="flex flex-col justify-center gap-3 sm:flex-row">
-          <Button asChild size="lg"><Link href="/abstract">Submit Abstract <ArrowRight data-arrow aria-hidden="true" /></Link></Button>
-          <Button asChild variant="outline" size="lg"><Link href="/registration">Registration &amp; fees</Link></Button>
+      {/* ── CTA ──────────────────────────────────────────── */}
+      <section id="join" className="on-dark grain relative isolate overflow-hidden bg-ink py-[clamp(6rem,14vw,12rem)] text-center text-white/75">
+        <Lattice className="absolute inset-0 -z-10 size-full opacity-70" />
+        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[radial-gradient(50%_60%_at_50%_100%,rgba(245,184,46,0.28),transparent)]" />
+        <div className="wrap">
+          <Presentation className="mx-auto size-8 text-signal" aria-hidden="true" />
+          <h2 className="mx-auto mt-6 max-w-4xl font-display text-[clamp(3rem,8vw,7rem)] leading-[0.95] text-white">
+            Take part in <em className="text-signal">SAINTS</em> 2027
+          </h2>
+          <p className="mx-auto mt-7 max-w-xl text-lg text-white/70">
+            Abstracts are accepted until <D k="Abstract Deadline" fb="25 November 2026" />. Registration closes on <D k="Final Registration" fb="31 December 2026" />.
+          </p>
+          <div className="mt-10 flex flex-wrap justify-center gap-3">
+            <Button asChild size="lg"><Link href="/abstract">Submit abstract <ArrowRight data-arrow aria-hidden="true" /></Link></Button>
+            <Button asChild size="lg" variant="glass"><Link href="/registration">Registration &amp; fees</Link></Button>
+          </div>
+          <ul className="mt-10 flex flex-wrap justify-center gap-2">
+            {tracks.map((t) => (
+              <li key={t.id}>
+                <Link href={`/track/${t.id}`} className="inline-flex items-center gap-2 rounded-full border border-white/12 px-4 py-2 text-sm text-white/70 transition-colors hover:border-white/40 hover:text-white">
+                  <span aria-hidden="true" className="size-2 rounded-full" style={{ backgroundColor: trackTheme(t.id).color }} /> {trackTheme(t.id).label}
+                </Link>
+              </li>
+            ))}
+          </ul>
         </div>
-      </Section>
+      </section>
     </>
   );
 }
@@ -412,7 +481,7 @@ async function HomeContent() {
  */
 export default function HomePage() {
   return (
-    <Suspense fallback={<div className="min-h-[92vh] bg-primary-950" aria-busy="true" />}>
+    <Suspense fallback={<div className="min-h-svh bg-ink" aria-busy="true" />}>
       <HomeContent />
     </Suspense>
   );

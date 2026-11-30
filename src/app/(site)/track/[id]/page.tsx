@@ -1,15 +1,16 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
+import { ArrowRight } from 'lucide-react';
 import { notFound } from 'next/navigation';
-import PageHero from '@/components/PageHero';
-import SpeakerCard from '@/components/SpeakerCard';
-import TrackCard from '@/components/TrackCard';
-import { GroupLabel } from '@/components/site/page-parts';
-import { Eyebrow, Section } from '@/components/site/typography';
-import { getOptions, getTrack, getTrackSchedules, getTrackSpeakers, getTracks } from '@/lib/content';
-import { groupBy } from '@/lib/format';
+import PageHero from '@/components/site/page-hero';
+import { Section, SectionHead } from '@/components/site/section';
+import SpeakerCard from '@/components/site/speaker-card';
+import TrackCard from '@/components/site/track-card';
+import { Button } from '@/components/ui/button';
+import { getOptions, getSpeakers, getTrack, getTrackSchedules, getTracks } from '@/lib/content';
+import { toPeople } from '@/lib/people';
 import { pageMetadata } from '@/lib/seo';
-import { speakerPhotoUrls } from '@/lib/speakers';
-
+import { trackTheme } from '@/lib/track-theme';
 
 /** Unknown ids must answer with a real 404, so wait for the full static render before streaming. */
 export const ensureStatic = 'navigation';
@@ -38,50 +39,39 @@ export default async function TrackPage({ params }: { params: Promise<Params> })
   const track = await getTrack(id);
   if (!track) notFound();
 
-  const [tracks, speakers, schedules] = await Promise.all([getTracks(), getTrackSpeakers(id), getTrackSchedules(id)]);
-  const groups = Array.from(groupBy(speakers, (s) => s.speaker_category ?? ''));
+  const [tracks, rows, schedules] = await Promise.all([getTracks(), getSpeakers(), getTrackSchedules(id)]);
+  const speakers = toPeople(rows).filter((p) => p.tracks.includes(id));
   const others = tracks.filter((t) => t.id !== id);
+  const theme = trackTheme(id);
 
   return (
     <>
       <PageHero
-        crumbs={[{ label: 'Home', href: '/' }, { label: 'Tracks', href: '/#speakers' }, { label: track.title }]}
-        eyebrow="Track"
-        title={track.title}
-        lead={track.theme || undefined}
+        color={theme.color}
+        crumbs={[{ label: 'Home', href: '/' }, { label: 'Tracks', href: '/#tracks' }, { label: track.title }]}
+        eyebrow={`${track.title} · ${theme.label}`}
+        title={track.theme || track.title}
+        lead={theme.blurb}
+        actions={<Button asChild size="lg"><Link href="/abstract">Submit to this track <ArrowRight data-arrow aria-hidden="true" /></Link></Button>}
       />
 
       {speakers.length > 0 && (
         <Section>
-          <Eyebrow className="mb-10">Speakers</Eyebrow>
-          <div className="grid gap-10">
-            {groups.map(([category, list]) => (
-              <div key={category}>
-                {category && <GroupLabel>{category}</GroupLabel>}
-                <div className="grid items-stretch gap-3.5 min-[640px]:grid-cols-2 min-[1100px]:grid-cols-3">
-                  {list.map((s, i) => (
-                    <SpeakerCard
-                      key={s.speaker_id ?? i}
-                      name={s.speaker_fullname ?? ''}
-                      affiliation={s.speaker_affiliation ?? ''}
-                      photos={speakerPhotoUrls(s)}
-                    />
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
+          <SectionHead eyebrow="Speakers" title={<><em>{speakers.length}</em> plenary speakers</>} />
+          <ul className="grid grid-cols-2 gap-x-5 gap-y-10 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+            {speakers.map((p) => <li key={p.name}><SpeakerCard person={p} /></li>)}
+          </ul>
         </Section>
       )}
 
       {schedules.length > 0 && (
-        <Section tone="paper">
-          <Eyebrow className="mb-10">Schedule</Eyebrow>
+        <Section tone="white">
+          <SectionHead eyebrow="Schedule" title={<>The track <em>programme</em></>} />
           <div className="grid gap-6">
             {schedules.map((r, i) => (
               <iframe
                 key={r.schedule_id ?? i} src={r.schedule_embed_url} loading="lazy" title={`Schedule, ${track.title}`}
-                className="h-[min(70vh,640px)] w-full border border-hairline bg-white"
+                className="h-[min(70vh,640px)] w-full rounded-3xl border border-line bg-white"
               />
             ))}
           </div>
@@ -89,10 +79,12 @@ export default async function TrackPage({ params }: { params: Promise<Params> })
       )}
 
       {others.length > 0 && (
-        <Section>
-          <Eyebrow className="mb-10">Other tracks</Eyebrow>
-          <div className="grid gap-3.5 min-[640px]:grid-cols-2 min-[1100px]:grid-cols-4">
-            {others.map((t) => <TrackCard key={t.id} track={t} />)}
+        <Section tone="ink">
+          <SectionHead tone="dark" eyebrow="Keep exploring" title={<>The other <em>tracks</em></>} />
+          <div className="grid gap-4 md:grid-cols-3">
+            {others.map((t) => (
+              <TrackCard key={t.id} id={t.id} index={tracks.findIndex((x) => x.id === t.id)} title={t.title} theme={t.theme} count={t.count} compact />
+            ))}
           </div>
         </Section>
       )}

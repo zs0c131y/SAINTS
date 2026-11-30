@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
-import StatusPage, { statusAction } from '@/components/site/shell-status-page';
+import StatusPage, { statusAction } from '@/components/site/status-page';
 
 /** Shown if a page throws while rendering. */
 export default function ErrorPage({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {

@@ -7,7 +7,7 @@ export default function manifest(): MetadataRoute.Manifest {
     description: 'International Conference on Scientific Advances in Natural and Technological Sciences',
     start_url: '/',
     display: 'browser',
-    background_color: '#ffffff',
-    theme_color: '#0b1a3a',
+    background_color: '#f5f3ec',
+    theme_color: '#070b1b',
   };
 }

@@ -4,26 +4,27 @@ import { Slot } from 'radix-ui';
 import { cn } from '@/lib/utils';
 
 /**
- * shadcn/ui Button on the SAINTS palette: gold primary, navy, soft ghost, and an outline for dark
- * backgrounds. Use `asChild` to render a Next.js <Link>. A trailing arrow icon nudges right on hover
- * (give it `data-arrow`).
+ * shadcn/ui Button. `signal` is the one gold call to action, `ink` the dark solid, `outline`/`glass` sit on
+ * light/dark surfaces. Use `asChild` with a Next.js <Link>; give a trailing icon `data-arrow` to make it nudge on hover.
  */
 export const buttonVariants = cva(
-  "group/btn inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-sm font-semibold leading-none transition-colors duration-200 outline-none select-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 active:scale-[0.98] [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-3 [&_[data-arrow]]:transition-transform [&_[data-arrow]]:duration-300 hover:[&_[data-arrow]]:translate-x-0.5",
+  "group/btn relative inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full font-medium transition-[background-color,color,border-color,box-shadow,transform] duration-300 ease-out-expo outline-none select-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-ink disabled:pointer-events-none disabled:opacity-50 active:scale-[0.97] [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 [&_[data-arrow]]:transition-transform [&_[data-arrow]]:duration-300 hover:[&_[data-arrow]]:translate-x-0.5",
   {
     variants: {
       variant: {
-        default: 'bg-accent-400 text-primary-950 hover:bg-accent-500',
-        navy: 'bg-primary-700 text-white hover:bg-primary-950',
-        ghost: 'border border-primary-600/25 bg-primary-50/80 text-primary-700 hover:border-primary-600 hover:bg-primary-600 hover:text-white',
-        outline: 'border border-white/45 bg-transparent text-white hover:bg-white hover:text-primary-950',
+        signal: 'bg-signal text-ink hover:bg-[#ffc94d] hover:shadow-[0_8px_32px_-6px_rgba(245,184,46,0.55)]',
+        ink: 'bg-ink text-white hover:bg-ink-3',
+        outline: 'border border-ink/20 bg-transparent text-ink hover:border-ink hover:bg-ink hover:text-white',
+        glass: 'border border-white/20 bg-white/8 text-white backdrop-blur-md hover:border-white/50 hover:bg-white/16',
+        ghost: 'text-ink hover:bg-ink/6',
       },
       size: {
-        default: 'px-5 py-[11px] text-sm',
-        lg: 'px-7 py-[15px] text-[0.9375rem]',
+        sm: 'h-9 px-4 text-sm',
+        default: 'h-11 px-6 text-sm',
+        lg: 'h-13 px-8 text-[0.95rem]',
       },
     },
-    defaultVariants: { variant: 'default', size: 'default' },
+    defaultVariants: { variant: 'signal', size: 'default' },
   },
 );
 

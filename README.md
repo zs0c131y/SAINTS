@@ -38,7 +38,7 @@ src/app/
   api/health            Liveness probe
   api/revalidate        Optional: refresh the cache right after a sheet edit
   sitemap.ts robots.ts
-src/components/         Header (shadcn NavigationMenu + Sheet), Footer, hero, cards, partners, splash, ...
+src/components/site/    Header, Footer, hero lattice, track/speaker cards, programme, marquee, ...
   components/ui/        shadcn/ui primitives (button, card, accordion, sheet, navigation-menu, ...)
   components/site/      Shared building blocks (Section, Heading, Eyebrow, page parts)
 src/lib/
@@ -48,7 +48,7 @@ src/lib/
 src/data/
   snapshot.json         Copy of the sheet, used if Google is unreachable
   partners.ts           Partner / journal / industry logos (static)
-src/styles/             shell.css (header keyframes). Everything else is Tailwind: tokens in src/app/globals.css
+Design tokens ("Lattice": ink, paper, gold, four track colours) live in src/app/globals.css
 public/assets/          Images, fonts, downloads (served at /assets/...)
 ```
 

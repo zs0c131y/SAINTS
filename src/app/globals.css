@@ -1,87 +1,72 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
 
-/* Design tokens (same palette and fonts as before). */
+/*
+ * SAINTS 2027 design system: "Lattice".
+ * Ink-navy and warm paper, one gold signal colour, and four track colours that carry through
+ * the tracks, speaker chips and timeline. Type: Geist (UI), Geist Mono (labels), Instrument Serif (display accents).
+ */
 @theme {
-  --color-primary-50: #eef3fb;
-  --color-primary-100: #dce6f5;
-  --color-primary-200: #b9cceb;
-  --color-primary-300: #8aa8d8;
-  --color-primary-400: #5a80c0;
-  --color-primary-500: #3a5fa3;
-  --color-primary-600: #25447f;
-  --color-primary-700: #1a3466;
-  --color-primary-800: #122650;
-  --color-primary-900: #0c1c3d;
-  --color-primary-950: #081330;
+  --color-ink: #070b1b;
+  --color-ink-2: #0d1330;
+  --color-ink-3: #161d40;
+  --color-ink-4: #232c58;
+  --color-paper: #f5f3ec;
+  --color-paper-2: #ebe8dd;
+  --color-line: #dedacb;
+  --color-body: #3a4157;
+  --color-mute: #6b7189;
 
-  --color-accent-400: #d9b44a;
-  --color-accent-500: #c49a2c;
-  --color-accent-600: #a67f1d;
+  --color-signal: #f5b82e;
+  --color-signal-deep: #8a5d00;
 
-  --color-dark: #0f0e17;
+  --color-t1: #f5b82e;
+  --color-t2: #34d399;
+  --color-t3: #a78bfa;
+  --color-t4: #38bdf8;
 
-  /* Tailwind v3 gray scale, so greys render exactly as they did. */
-  --color-gray-50: #f9fafb;
-  --color-gray-100: #f3f4f6;
-  --color-gray-200: #e5e7eb;
-  --color-gray-300: #d1d5db;
-  --color-gray-400: #9ca3af;
-  --color-gray-500: #6b7280;
-  --color-gray-600: #4b5563;
-  --color-gray-700: #374151;
-  --color-gray-800: #1f2937;
-  --color-gray-900: #111827;
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  --font-display: var(--font-instrument), 'Iowan Old Style', Georgia, serif;
 
-  /* Tailwind v3 type scale line-heights (v4 made them ratios), so text sets exactly as before. */
-  --text-xs--line-height: 1rem;
-  --text-sm--line-height: 1.25rem;
-  --text-base--line-height: 1.5rem;
-  --text-lg--line-height: 1.75rem;
-  --text-xl--line-height: 1.75rem;
-  --text-2xl--line-height: 2rem;
-  --text-3xl--line-height: 2.25rem;
-  --text-4xl--line-height: 2.5rem;
-  --text-5xl--line-height: 1;
-  --text-6xl--line-height: 1;
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --spacing-gutter: clamp(1.25rem, 4vw, 4rem);
+  --spacing-section: clamp(4.5rem, 9vw, 8.5rem);
 
-  /* Layout rhythm used by <Section>, cards and the container. */
-  --spacing-gutter: clamp(16px, 4vw, 64px);
-  --spacing-section: clamp(40px, 5vw, 72px);
-  --spacing-card: clamp(22px, 3vw, 40px);
-  --spacing-card-sm: clamp(16px, 2vw, 28px);
+  --animate-marquee: marquee 60s linear infinite;
+  --animate-marquee-reverse: marquee-reverse 70s linear infinite;
+  --animate-accordion-down: accordion-down 0.28s var(--ease-out-expo);
+  --animate-accordion-up: accordion-up 0.22s var(--ease-out-expo);
+  --animate-pulse-ring: pulse-ring 2.4s ease-out infinite;
 
-  --color-paper: #f6f4ee;
-  --color-hairline: #e5e2d8;
-  --color-ink-soft: #2c3444;
-  --color-muted-ink: #5d6675;
-
-  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-
-  --font-sans: var(--font-inter), Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-  --font-display: var(--font-newsreader), Newsreader, 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+  @keyframes marquee { to { transform: translate3d(-100%, 0, 0); } }
+  @keyframes marquee-reverse { from { transform: translate3d(-100%, 0, 0); } to { transform: translate3d(0, 0, 0); } }
+  @keyframes accordion-down { from { height: 0; } to { height: var(--radix-accordion-content-height); } }
+  @keyframes accordion-up { from { height: var(--radix-accordion-content-height); } to { height: 0; } }
+  @keyframes pulse-ring { 0% { transform: scale(0.8); opacity: 0.9; } 100% { transform: scale(2.4); opacity: 0; } }
 }
 
-/* shadcn/ui theme: semantic tokens mapped onto the SAINTS palette (navy, gold, paper). */
+/* shadcn/ui semantic tokens, mapped onto the palette. */
 :root {
-  --radius: 0.25rem;
-  --background: #ffffff;
-  --foreground: #1f2937;
+  --radius: 0.875rem;
+  --background: #f5f3ec;
+  --foreground: #070b1b;
   --card: #ffffff;
-  --card-foreground: #1f2937;
+  --card-foreground: #070b1b;
   --popover: #ffffff;
-  --popover-foreground: #1f2937;
-  --primary: #1a3466;
+  --popover-foreground: #070b1b;
+  --primary: #070b1b;
   --primary-foreground: #ffffff;
-  --secondary: #eef3fb;
-  --secondary-foreground: #081330;
-  --muted-foreground: #6b7280;
-  --accent: #eef3fb;
-  --accent-foreground: #081330;
+  --secondary: #ebe8dd;
+  --secondary-foreground: #070b1b;
+  --muted: #ebe8dd;
+  --muted-foreground: #6b7189;
+  --accent: #f5b82e;
+  --accent-foreground: #070b1b;
   --destructive: #b42318;
-  --border: #e5e2d8;
-  --input: #e5e2d8;
-  --ring: #25447f;
+  --border: #dedacb;
+  --input: #dedacb;
+  --ring: #f5b82e;
 }
 
 @theme inline {
@@ -95,7 +80,7 @@
   --color-primary-foreground: var(--primary-foreground);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
-  --color-muted: #f8f6f0;
+  --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
@@ -103,72 +88,62 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
-  --radius-sm: calc(var(--radius) - 2px);
-  --radius-md: var(--radius);
-  --radius-lg: calc(var(--radius) + 2px);
+  --radius-sm: calc(var(--radius) - 6px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 6px);
 }
 
-/* Page gutters: full width, consistent side padding. */
-@utility container {
+@utility wrap {
   margin-inline: auto;
   width: 100%;
-  max-width: none;
+  max-width: 88rem;
   padding-inline: var(--spacing-gutter);
 }
 @utility py-section { padding-block: var(--spacing-section); }
-@utility p-card { padding: var(--spacing-card); }
-@utility p-card-sm { padding: var(--spacing-card-sm); }
 
-/* Scroll-driven reveal: pure CSS, no observer. Browsers without animation-timeline just show the content. */
+/* Scroll-driven reveal: CSS only, no observer, no hydration cost. Without support the content simply shows. */
 @utility reveal {
   @supports (animation-timeline: view()) {
     @media (prefers-reduced-motion: no-preference) {
       animation: reveal-in linear both;
       animation-timeline: view();
-      animation-range: entry 0% entry 35%;
+      animation-range: entry 0% entry 40%;
     }
   }
 }
-@keyframes reveal-in { from { opacity: 0; transform: translate3d(0, 12px, 0); } to { opacity: 1; transform: none; } }
+@keyframes reveal-in { from { opacity: 0; transform: translate3d(0, 24px, 0); } to { opacity: 1; transform: none; } }
 
-/* Height of the expanded site header; the header hook keeps it exact, these are the pre-hydration values. */
-:root { --header-h: 158px; }
-@media (min-width: 768px) { :root { --header-h: 211px; } }
-
-/* Links inside sheet-supplied HTML get this class from src/lib/sanitize.ts. */
-@layer components {
-  .inline-link { color: inherit; font-weight: inherit; border-bottom: 1px solid var(--color-accent-500); transition: color 0.2s, border-color 0.2s; }
-  .inline-link:hover { color: var(--color-accent-600); }
-  .bg-paper .inline-link:hover { color: var(--color-primary-700); }
-  footer .inline-link:hover { color: var(--color-accent-400); }
+/* A soft grain over dark sections so flat navy never looks dead. */
+@utility grain {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .5 0'/></filter><rect width='160' height='160' filter='url(%23n)' opacity='.5'/></svg>");
+  background-size: 160px;
 }
 
 @layer base {
-  /* Tailwind v3 defaults the design was built on (v4 changed both). */
-  *, ::before, ::after, ::backdrop { border-color: var(--color-gray-200); }
-  html { -webkit-text-size-adjust: 100%; scroll-padding-top: 88px; overflow-x: clip; }
+  * { border-color: var(--color-line); }
+  html { -webkit-text-size-adjust: 100%; scroll-padding-top: 6rem; overflow-x: clip; }
   @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
   body {
     font-family: var(--font-sans);
-    color: var(--color-ink-soft);
-    line-height: 1.6;
-    font-kerning: normal;
-    font-optical-sizing: auto;
-    font-variant-numeric: lining-nums;
+    background: var(--color-paper);
+    color: var(--color-body);
+    -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
-    overflow-x: clip;
   }
-  ::selection { background: rgb(217 180 74 / 0.38); color: var(--color-primary-950); }
-  h1, h2, h3, h4 { text-wrap: balance; }
-  p, li, dd, figcaption { text-wrap: pretty; }
+  ::selection { background: var(--color-signal); color: var(--color-ink); }
+  :focus-visible { outline: 2px solid var(--color-signal); outline-offset: 3px; border-radius: 4px; }
+  h1, h2, h3, h4 { color: var(--color-ink); text-wrap: balance; }
+  p { text-wrap: pretty; }
 }
 
-/* Page transition and shared motion. */
-@keyframes page-in { from { opacity: 0; transform: translate3d(0, 10px, 0); } to { opacity: 1; transform: none; } }
-@utility page-in {
-  @media (prefers-reduced-motion: no-preference) { animation: page-in 0.5s var(--ease-out, ease-out) both; }
+/* Links inside sheet-supplied HTML get this class from src/lib/sanitize.ts. */
+@layer components {
+  .inline-link { color: inherit; font-weight: 600; text-decoration: underline; text-decoration-color: var(--color-signal); text-decoration-thickness: 2px; text-underline-offset: 3px; transition: color 0.2s; }
+  .inline-link:hover { color: var(--color-signal-deep); }
+  .on-dark .inline-link:hover { color: var(--color-signal); }
 }
-@layer base {
-  a, button { transition-property: color, background-color, border-color, box-shadow, opacity, transform; transition-duration: 0.2s; transition-timing-function: ease-out; }
-}
+
+/* Hide scrollbars on horizontal rails. */
+.rail { scrollbar-width: none; }
+.rail::-webkit-scrollbar { display: none; }
