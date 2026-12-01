@@ -1128,33 +1128,76 @@ p, li, dd, summary, figcaption { text-wrap: pretty; }
 @keyframes splash-in { from { opacity: 0; transform: translateY(8px) scale(0.98); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .splash-inner { animation: none; } .splash-on #splash { transition: none; } }
 
-/* -- 22. Footer ---------------------------------------------- */
-.site-footer { background: #081330; color: rgba(255,255,255,0.68); font-size: 0.875rem; border-top: 3px solid var(--amber-500); }
-.site-footer .foot-main {
-  display: grid; gap: 40px 24px; grid-template-columns: repeat(2, minmax(0, 1fr));
-  padding-top: clamp(48px, 6vw, 80px); padding-bottom: clamp(40px, 5vw, 64px);
+/* -- 22. Footer: sign-off, info row, wordmark ----------------- */
+.site-footer {
+  position: relative; overflow: hidden; color: rgba(255,255,255,0.68); font-size: 0.875rem;
+  background:
+    radial-gradient(60% 80% at 85% 0%, rgba(196,154,44,0.14), transparent 60%),
+    radial-gradient(50% 60% at 0% 100%, rgba(60,96,170,0.22), transparent 65%),
+    #081330;
 }
-.foot-brand, .foot-col:last-child { grid-column: 1 / -1; }
-@media (min-width: 640px)  { .site-footer .foot-main { grid-template-columns: repeat(3, minmax(0, 1fr)); } .foot-col:last-child { grid-column: auto; } }
-@media (min-width: 1024px) { .site-footer .foot-main { grid-template-columns: 1.8fr 1fr 1fr 1.3fr; gap: 48px; } .foot-brand { grid-column: auto; padding-right: 24px; } }
 
-.foot-logo { height: 52px; width: auto; margin-left: -8px; } /* the logo file has built-in left padding */
-.foot-name { margin-top: 24px; font-family: var(--font-display); font-size: 1.5rem; font-weight: 700; color: #fff; line-height: 1.2; }
-.foot-about { margin-top: 8px; max-width: 26rem; line-height: 1.65; }
-.foot-follow { margin-top: 28px; margin-bottom: 12px; font-size: 12px; color: rgba(255,255,255,0.5); }
-.site-footer .socials { gap: 8px; }
+/* sign-off */
+.foot-signoff {
+  display: flex; flex-direction: column; gap: 32px;
+  padding-top: clamp(64px, 8vw, 112px); padding-bottom: clamp(40px, 5vw, 64px);
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+@media (min-width: 1024px) { .foot-signoff { flex-direction: row; align-items: flex-end; justify-content: space-between; } }
+.foot-title {
+  margin-top: 14px; font-family: var(--font-display); font-weight: 700; color: #fff;
+  font-size: clamp(2.5rem, 6vw, 4.75rem); line-height: 1.02; letter-spacing: -0.01em;
+}
+.foot-title em { font-style: italic; color: var(--amber-400); }
+.foot-when { margin-top: 16px; font-size: 1rem; color: rgba(255,255,255,0.75); }
+.foot-deadlines { margin-top: 6px; font-size: 0.875rem; color: rgba(255,255,255,0.5); }
+.foot-count { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
+.foot-count span {
+  display: inline-flex; align-items: baseline; gap: 6px; padding: 8px 14px; border-radius: 999px;
+  border: 1px solid rgba(255,255,255,0.14); background: rgba(255,255,255,0.04);
+  font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: rgba(255,255,255,0.6);
+}
+.foot-count b { font-family: var(--font-display); font-size: 1.25rem; font-weight: 700; color: #fff; letter-spacing: 0; font-variant-numeric: lining-nums tabular-nums; }
+.foot-count[data-done] { display: none; }
+@media (max-width: 479px) {
+  .foot-count { gap: 6px; }
+  .foot-count span { padding: 7px 10px; gap: 4px; font-size: 10.5px; letter-spacing: 0.04em; }
+  .foot-count b { font-size: 1.05rem; }
+}
+.foot-actions { display: flex; flex-wrap: wrap; gap: 12px; flex-shrink: 0; }
+
+/* info row */
+.site-footer .foot-info {
+  display: grid; gap: 40px; grid-template-columns: 1fr;
+  padding-top: clamp(40px, 5vw, 64px); padding-bottom: clamp(32px, 4vw, 48px);
+}
+@media (min-width: 768px)  { .site-footer .foot-info { grid-template-columns: 1fr 1fr; } .foot-explore { grid-row: span 2; } }
+@media (min-width: 1024px) { .site-footer .foot-info { grid-template-columns: 1fr 1.5fr 1.1fr; gap: 56px; } .foot-explore { grid-row: auto; } }
+.site-footer .foot-h { color: rgba(255,255,255,0.45); font-size: 11px; margin-bottom: 16px; }
+.foot-logo { height: 48px; width: auto; margin-left: -8px; } /* the logo file has built-in left padding */
+.foot-about { margin-top: 12px; line-height: 1.6; }
+.foot-list { columns: 2; column-gap: 24px; }
+.foot-list li { break-inside: avoid; margin-bottom: 12px; }
+.foot-a { color: rgba(255,255,255,0.82); transition: color 0.2s; }
+.foot-a:hover, .foot-a:focus-visible { color: #fff; text-decoration: underline; text-decoration-color: var(--amber-400); text-underline-offset: 4px; }
+.foot-contact { display: grid; gap: 14px; }
+.foot-contact li { display: grid; grid-template-columns: 16px 1fr; gap: 12px; align-items: start; line-height: 1.55; }
+.foot-contact i { margin-top: 3px; font-size: 14px; color: var(--amber-400); }
+.site-footer .socials { gap: 8px; margin-top: 22px; }
 .site-footer .socials a { width: 36px; height: 36px; font-size: 14px; border-color: rgba(255,255,255,0.18); }
 
-.site-footer .foot-h { color: var(--amber-400); font-size: 11.5px; margin-bottom: 18px; }
-.foot-list { display: grid; gap: 12px; }
-.foot-a { color: rgba(255,255,255,0.78); transition: color 0.2s; }
-.foot-a:hover, .foot-a:focus-visible { color: #fff; text-decoration: underline; text-decoration-color: var(--amber-400); text-underline-offset: 4px; }
+/* giant cropped wordmark */
+.foot-mark { position: relative; height: clamp(28px, 7.6vw, 200px); overflow: hidden; pointer-events: none; user-select: none; }
+.foot-mark span {
+  position: absolute; left: 50%; top: 0; transform: translateX(-50%); white-space: nowrap;
+  font-family: var(--font-display); font-weight: 700; line-height: 0.8; letter-spacing: -0.02em;
+  font-size: clamp(48px, 14.4vw, 380px); /* the text is ~6.6em wide, so this spans ~95% of the viewport */
+  background: linear-gradient(180deg, rgba(255,255,255,0.16) 0%, rgba(255,255,255,0.02) 85%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
 
-.foot-contact { display: grid; gap: 16px; }
-.foot-contact li { display: grid; grid-template-columns: 16px 1fr; gap: 12px; align-items: start; line-height: 1.55; color: rgba(255,255,255,0.78); }
-.foot-contact i { margin-top: 3px; font-size: 14px; color: var(--amber-400); }
-
-.foot-bottom { border-top: 1px solid rgba(255,255,255,0.08); background: rgba(0,0,0,0.18); }
+/* bottom bar */
+.foot-bottom { position: relative; border-top: 1px solid rgba(255,255,255,0.08); background: rgba(0,0,0,0.25); }
 .foot-bottom-inner {
   display: flex; flex-direction: column; gap: 10px; padding-top: 20px; padding-bottom: 20px;
   font-size: 12.5px; color: rgba(255,255,255,0.5);

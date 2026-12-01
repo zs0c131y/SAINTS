@@ -332,8 +332,8 @@
         n.textContent = fmt(d);
         const card = n.closest('[data-day-card]'); if (card) card.hidden = k > days;
       });
-      const cd = $('#countdown');
-      if (cd) cd.dataset.target = conf.start.getFullYear() + '-' + pad2(conf.start.getMonth() + 1) + '-' + pad2(conf.start.getDate()) + 'T09:00:00+05:30';
+      const target = conf.start.getFullYear() + '-' + pad2(conf.start.getMonth() + 1) + '-' + pad2(conf.start.getDate()) + 'T09:00:00+05:30';
+      $$('#countdown, [data-countdown]').forEach(cd => { cd.dataset.target = target; });
     }
 
     // timeline
@@ -683,7 +683,7 @@
   /* ── Registry: which tabs a renderer needs, and when it applies ── */
   const RENDERERS = [
     { tabs: ['site_options'],                 when: () => true,                                                           run: applySiteOptions },
-    { tabs: ['important_dates'],              when: () => $('[data-sheet="important_dates"],[data-date],[data-day],#countdown'), run: renderDates },
+    { tabs: ['important_dates'],              when: () => $('[data-sheet="important_dates"],[data-date],[data-day],#countdown,[data-countdown]'), run: renderDates },
     { tabs: ['tracks', 'speakers'],           when: () => $('[data-tracks-menu],[data-sheet="tracks"],[data-track-count]'), run: renderTracks },
     { tabs: ['tracks', 'speakers', 'schedule'], when: () => $('[data-track-page]'),                                       run: renderTrackPage },
     { tabs: ['gallery_images'],               when: () => $('[data-sheet="gallery_images"]'),                             run: renderGallery },

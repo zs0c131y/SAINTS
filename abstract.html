@@ -45,7 +45,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   <link rel="stylesheet" href="assets/styles/fa-subset.css?v=76fd3ad9" />
 
   <!-- Project Stylesheet -->
-  <link rel="stylesheet" href="assets/styles/main.min.css?v=fb1c102e" />
+  <link rel="stylesheet" href="assets/styles/main.min.css?v=f67bf03d" />
 
   <!-- Tailwind utilities load after main.css, as the CDN build did, so they win ties -->
   <link rel="stylesheet" href="assets/styles/tailwind.css?v=1199b084" />
@@ -411,16 +411,64 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
 
 <footer class="site-footer">
-  <div class="container mx-auto foot-main">
 
-    <div class="foot-brand">
+  <!-- Sign-off -->
+  <div class="container mx-auto foot-signoff">
+    <div class="foot-signoff-text">
+      <p class="eyebrow eyebrow-light">SAINTS 2027</p>
+      <h2 class="foot-title">See you in <em>Bangalore.</em></h2>
+      <p class="foot-when"><span data-date="Conference Dates">6&ndash;8 January 2027</span> &middot; CHRIST (Deemed to be University)</p>
+      <p class="foot-deadlines">Abstracts accepted until <span data-date="Abstract Deadline">25 November 2026</span> &middot; Registration closes <span data-date="Final Registration">31 December 2026</span></p>
+      <div class="foot-count" data-countdown aria-label="Time until the conference begins">
+        <span><b data-cd="d">00</b> days</span>
+        <span><b data-cd="h">00</b> hrs</span>
+        <span><b data-cd="m">00</b> min</span>
+        <span><b data-cd="s">00</b> sec</span>
+      </div>
+    </div>
+    <div class="foot-actions">
+      <a href="/abstract" class="btn btn-primary btn-lg">Submit Abstract <i class="fa-solid fa-arrow-right btn-arrow"></i></a>
+      <a href="/registration" class="btn btn-outline-light btn-lg">Register</a>
+    </div>
+  </div>
+
+  <!-- Info -->
+  <div class="container mx-auto foot-info">
+    <div class="foot-org">
+      <p class="foot-h">Organised by</p>
       <a href="https://christuniversity.in/" target="_blank" rel="noopener" class="logo-link" aria-label="CHRIST (Deemed to be University), opens in a new tab">
         <img src="assets/images/logos/CULOGO25_White.webp" width="331" height="112" loading="lazy" decoding="async" alt="CHRIST (Deemed to be University)" class="foot-logo" />
       </a>
-      <p class="foot-name">SAINTS 2027</p>
-      <p class="foot-about">The International Conference on Scientific Advances in Natural &amp; Technological Sciences, organised by the <a href="https://christuniversity.in/schools/school-of-sciences" target="_blank" rel="noopener" class="inline-link">School of Sciences</a>, CHRIST (Deemed to be University).</p>
-      <p class="foot-follow">Follow CHRIST University</p>
-      <ul class="socials">
+      <p class="foot-about"><a href="https://christuniversity.in/schools/school-of-sciences" target="_blank" rel="noopener" class="foot-a">School of Sciences</a>, CHRIST (Deemed to be University)</p>
+    </div>
+
+    <nav class="foot-explore" aria-label="Footer">
+      <p class="foot-h">Explore</p>
+      <ul class="foot-list">
+        <li><a href="/#about" class="foot-a">About</a></li>
+        <li><a href="/#speakers" class="foot-a">Tracks &amp; speakers</a></li>
+        <li><a href="/#schedule" class="foot-a">Schedule</a></li>
+        <li><a href="/#gallery" class="foot-a">Gallery</a></li>
+        <li><a href="/committee" class="foot-a">Committee</a></li>
+        <li><a href="/abstract" class="foot-a">Abstract submission</a></li>
+        <li><a href="/publications" class="foot-a">Publications</a></li>
+        <li><a href="/registration" class="foot-a">Registration &amp; fees</a></li>
+      </ul>
+    </nav>
+
+    <div class="foot-reach">
+      <p class="foot-h">Contact</p>
+      <ul class="foot-contact">
+        <li>
+          <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
+          <a href="https://maps.app.goo.gl/uuUKjwd8Y8pchqi28" target="_blank" rel="noopener" class="foot-a">CHRIST (Deemed to be University), Bangalore, India</a>
+        </li>
+        <li>
+          <i class="fa-regular fa-envelope" aria-hidden="true"></i>
+          <a href="mailto:saints@christuniversity.in" class="foot-a">saints@christuniversity.in</a>
+        </li>
+      </ul>
+      <ul class="socials" aria-label="CHRIST University on social media">
         <li><a href="https://christbangalore.blogspot.com/" target="_blank" rel="noopener" aria-label="Blog"><i class="fa-brands fa-blogger-b"></i></a></li>
         <li><a href="https://www.youtube.com/thechristuniversity" target="_blank" rel="noopener" aria-label="YouTube"><i class="fa-brands fa-youtube"></i></a></li>
         <li><a href="https://www.facebook.com/www.christuniversity.in/" target="_blank" rel="noopener" aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i></a></li>
@@ -429,46 +477,10 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <li><a href="https://x.com/christbangalore" target="_blank" rel="noopener" aria-label="X"><i class="fa-brands fa-x-twitter"></i></a></li>
       </ul>
     </div>
-
-    <nav class="foot-col" aria-label="Conference">
-      <p class="foot-h">Conference</p>
-      <ul class="foot-list">
-        <li><a href="/#about" class="foot-a">About</a></li>
-        <li><a href="/#speakers" class="foot-a">Tracks &amp; speakers</a></li>
-        <li><a href="/#schedule" class="foot-a">Schedule</a></li>
-        <li><a href="/#gallery" class="foot-a">Gallery</a></li>
-        <li><a href="/committee" class="foot-a">Organizing committee</a></li>
-      </ul>
-    </nav>
-
-    <nav class="foot-col" aria-label="Participate">
-      <p class="foot-h">Participate</p>
-      <ul class="foot-list">
-        <li><a href="/abstract" class="foot-a">Abstract submission</a></li>
-        <li><a href="/publications" class="foot-a">Publications</a></li>
-        <li><a href="/registration" class="foot-a">Registration &amp; fees</a></li>
-      </ul>
-    </nav>
-
-    <div class="foot-col">
-      <p class="foot-h">Get in touch</p>
-      <ul class="foot-contact">
-        <li>
-          <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
-          <a href="https://maps.app.goo.gl/uuUKjwd8Y8pchqi28" target="_blank" rel="noopener" class="foot-a">CHRIST (Deemed to be University),<br />Bangalore, India</a>
-        </li>
-        <li>
-          <i class="fa-regular fa-calendar" aria-hidden="true"></i>
-          <span data-date="Conference Dates">6&ndash;8 January 2027</span>
-        </li>
-        <li>
-          <i class="fa-regular fa-envelope" aria-hidden="true"></i>
-          <a href="mailto:saints@christuniversity.in" class="foot-a">saints@christuniversity.in</a>
-        </li>
-      </ul>
-    </div>
-
   </div>
+
+  <!-- Wordmark -->
+  <div class="foot-mark" aria-hidden="true"><span>SAINTS 2027</span></div>
 
   <div class="foot-bottom">
     <div class="container mx-auto foot-bottom-inner">
@@ -479,8 +491,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   </div>
 </footer>
 
-<script defer src="assets/js/main.js?v=0d5c8b4e"></script>
-<script defer src="assets/js/backend.js?v=051dc096" data-snapshot="assets/js/snapshot.js?v=7a0e2d7f"></script>
+<script defer src="assets/js/main.js?v=e0f2a036"></script>
+<script defer src="assets/js/backend.js?v=768a1ac7" data-snapshot="assets/js/snapshot.js?v=7a0e2d7f"></script>
 
 </body>
 </html>
