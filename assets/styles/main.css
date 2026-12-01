@@ -1140,7 +1140,7 @@ p, li, dd, summary, figcaption { text-wrap: pretty; }
 /* info row */
 .site-footer .foot-info {
   display: grid; gap: 40px; grid-template-columns: 1fr;
-  padding-top: clamp(56px, 7vw, 88px); padding-bottom: clamp(24px, 3vw, 40px);
+  padding-top: clamp(56px, 7vw, 88px); padding-bottom: clamp(48px, 6vw, 72px);
 }
 @media (min-width: 768px)  { .site-footer .foot-info { grid-template-columns: 1fr 1fr; } .foot-explore { grid-row: span 2; } }
 @media (min-width: 1024px) { .site-footer .foot-info { grid-template-columns: 1fr 1.5fr 1.1fr; gap: 56px; } .foot-explore { grid-row: auto; } }
@@ -1156,20 +1156,6 @@ p, li, dd, summary, figcaption { text-wrap: pretty; }
 .foot-contact i { margin-top: 3px; font-size: 14px; color: var(--amber-400); }
 .site-footer .socials { gap: 8px; margin-top: 22px; }
 .site-footer .socials a { width: 36px; height: 36px; font-size: 14px; border-color: rgba(255,255,255,0.18); }
-
-/* giant wordmark */
-.foot-mark { padding: 8px 0 0; overflow: hidden; pointer-events: none; user-select: none; }
-.foot-mark span {
-  display: block; text-align: center; white-space: nowrap; margin-bottom: -0.2em; /* trim the empty descender space under the caps */
-  font-family: var(--font-display); font-weight: 700; line-height: 1; letter-spacing: -0.02em;
-  font-size: clamp(48px, 14.4vw, 380px); /* the text is ~6.6em wide, so this spans ~95% of the viewport */
-  /* the conference photo shows through the letters, toned down to sit in the navy */
-  /* the SAINTS 2026 group photo (from the gallery on Cloudinary) fills the letters */
-  background: url("https://res.cloudinary.com/dchqvsa57/image/upload/w_2000,q_auto,f_auto/v1782723854/55038936870_88d85673ac_o_kznupg.jpg") center 62% / cover no-repeat;
-  -webkit-background-clip: text; background-clip: text; color: transparent;
-  filter: brightness(1.1) saturate(0.95);
-  opacity: 0.6;
-}
 
 /* bottom bar */
 .foot-bottom { position: relative; border-top: 1px solid rgba(255,255,255,0.08); background: rgba(0,0,0,0.25); }
