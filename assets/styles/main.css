@@ -1161,8 +1161,8 @@ p, li, dd, summary, figcaption { text-wrap: pretty; }
 /* giant wordmark */
 .foot-mark { padding: 8px 0 0; overflow: hidden; pointer-events: none; user-select: none; }
 .foot-mark span {
-  display: block; text-align: center; white-space: nowrap; margin-bottom: -0.13em; /* trim the empty descender space under the caps */
-  font-family: var(--font-display); font-weight: 700; line-height: 0.86; letter-spacing: -0.02em;
+  display: block; text-align: center; white-space: nowrap; margin-bottom: -0.2em; /* trim the empty descender space under the caps */
+  font-family: var(--font-display); font-weight: 700; line-height: 1; letter-spacing: -0.02em;
   font-size: clamp(48px, 14.4vw, 380px); /* the text is ~6.6em wide, so this spans ~95% of the viewport */
   background: linear-gradient(180deg, rgba(255,255,255,0.16) 0%, rgba(255,255,255,0.05) 100%);
   -webkit-background-clip: text; background-clip: text; color: transparent;
@@ -1182,3 +1182,19 @@ p, li, dd, summary, figcaption { text-wrap: pretty; }
 .foot-top:hover { color: var(--amber-400); }
 .foot-top:hover i { transform: rotate(-90deg) translateX(2px); }
 @media (min-width: 900px) { .foot-top { align-self: auto; padding-left: 24px; border-left: 1px solid rgba(255,255,255,0.12); } }
+
+/* -- 23. New-tab text links: a tilted arrow appears on hover --- */
+a[target="_blank"]:is(.foot-a, .inline-link, .m-sublink)::after,
+.foot-credit a[target="_blank"]::after {
+  content: ""; display: inline-block; width: 0; height: 0.55em; margin-left: 0; vertical-align: 0.45em; /* grows in after the last word on hover */
+  background-color: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 448 512'%3E%3Cpath d='M438.6 278.6c12.5-12.5 12.5-32.8 0-45.3l-160-160c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L338.8 224 32 224c-17.7 0-32 14.3-32 32s14.3 32 32 32l306.7 0L233.4 393.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0l160-160z'/%3E%3C/svg%3E") center/contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 448 512'%3E%3Cpath d='M438.6 278.6c12.5-12.5 12.5-32.8 0-45.3l-160-160c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L338.8 224 32 224c-17.7 0-32 14.3-32 32s14.3 32 32 32l306.7 0L233.4 393.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0l160-160z'/%3E%3C/svg%3E") center/contain no-repeat;
+  opacity: 0; transform: translate(-3px, 3px) rotate(-45deg); pointer-events: none;
+  transition: opacity 0.2s, transform 0.25s var(--ease-out), width 0.2s var(--ease-out), margin-left 0.2s var(--ease-out);
+}
+a[target="_blank"]:is(.foot-a, .inline-link, .m-sublink):is(:hover, :focus-visible)::after,
+.foot-credit a[target="_blank"]:is(:hover, :focus-visible)::after { opacity: 1; width: 0.55em; margin-left: 0.25em; transform: translate(0, 0) rotate(-45deg); }
+@media (prefers-reduced-motion: reduce) {
+  a[target="_blank"]:is(.foot-a, .inline-link, .m-sublink)::after, .foot-credit a[target="_blank"]::after { transition: none; }
+}
+.m-sublink[target="_blank"] { position: relative; }
+.m-sublink[target="_blank"]::after { position: absolute; margin: 0; width: 0.55em; top: calc(50% - 0.28em); right: 16px; }
