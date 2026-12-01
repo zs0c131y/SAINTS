@@ -1159,9 +1159,9 @@ p, li, dd, summary, figcaption { text-wrap: pretty; }
 .site-footer .socials a { width: 36px; height: 36px; font-size: 14px; border-color: rgba(255,255,255,0.18); }
 
 /* giant wordmark */
-.foot-mark { padding: 8px 0 clamp(8px, 1.4vw, 20px); overflow: hidden; pointer-events: none; user-select: none; }
+.foot-mark { padding: 8px 0 0; overflow: hidden; pointer-events: none; user-select: none; }
 .foot-mark span {
-  display: block; text-align: center; white-space: nowrap;
+  display: block; text-align: center; white-space: nowrap; margin-bottom: -0.13em; /* trim the empty descender space under the caps */
   font-family: var(--font-display); font-weight: 700; line-height: 0.86; letter-spacing: -0.02em;
   font-size: clamp(48px, 14.4vw, 380px); /* the text is ~6.6em wide, so this spans ~95% of the viewport */
   background: linear-gradient(180deg, rgba(255,255,255,0.16) 0%, rgba(255,255,255,0.05) 100%);
