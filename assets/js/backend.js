@@ -380,9 +380,10 @@
         const li = el('li'); const a = el('a'); a.href = '/track?track=' + encodeURIComponent(t.id);
         if (mobile) {
           a.className = 'm-sublink m-track';
-          const txt = el('span', 'm-text'); txt.appendChild(el('b', null, t.title));
-          if (t.theme) txt.appendChild(el('small', null, t.theme));
-          a.append(el('span', 'm-num', t.id), txt);
+          const txt = el('span', 'm-text');
+          if (t.theme) txt.appendChild(el('small', null, t.title));
+          txt.appendChild(el('b', null, t.theme || t.title));
+          a.append(txt, el('i', 'fa-solid fa-arrow-right m-arrow'));
         }
         else {
           a.className = 'dropdown-link';
