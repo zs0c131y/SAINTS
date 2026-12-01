@@ -1164,12 +1164,11 @@ p, li, dd, summary, figcaption { text-wrap: pretty; }
   font-family: var(--font-display); font-weight: 700; line-height: 1; letter-spacing: -0.02em;
   font-size: clamp(48px, 14.4vw, 380px); /* the text is ~6.6em wide, so this spans ~95% of the viewport */
   /* the conference photo shows through the letters, toned down to sit in the navy */
-  /* a light wash lifts the photo's darkest areas so no letter disappears into the navy */
-  background: linear-gradient(rgba(150,170,215,0.28), rgba(150,170,215,0.28)),
-              url("../images/website-assets/hero-section-1280.webp") center 38% / cover no-repeat;
+  /* the SAINTS 2026 group photo (from the gallery on Cloudinary) fills the letters */
+  background: url("https://res.cloudinary.com/dchqvsa57/image/upload/w_2000,q_auto,f_auto/v1782723854/55038936870_88d85673ac_o_kznupg.jpg") center 62% / cover no-repeat;
   -webkit-background-clip: text; background-clip: text; color: transparent;
-  filter: brightness(1.35) saturate(0.9);
-  opacity: 0.5;
+  filter: brightness(1.1) saturate(0.95);
+  opacity: 0.6;
 }
 
 /* bottom bar */
