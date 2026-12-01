@@ -378,7 +378,12 @@
       const mobile = ul.dataset.tracksMenu === 'mobile';
       tracks.forEach(t => {
         const li = el('li'); const a = el('a'); a.href = '/track?track=' + encodeURIComponent(t.id);
-        if (mobile) { a.className = 'm-sublink'; a.textContent = t.title + (t.theme ? ': ' + t.theme : ''); }
+        if (mobile) {
+          a.className = 'm-sublink m-track';
+          const txt = el('span', 'm-text'); txt.appendChild(el('b', null, t.title));
+          if (t.theme) txt.appendChild(el('small', null, t.theme));
+          a.append(el('span', 'm-num', t.id), txt);
+        }
         else {
           a.className = 'dropdown-link';
           const num = el('span', 'track-num', t.id);
