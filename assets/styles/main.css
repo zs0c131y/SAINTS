@@ -282,6 +282,26 @@ html { scroll-padding-top: 88px; }  /* anchors land below the navbar */
   transition: background-color 0.15s, color 0.15s, border-color 0.15s;
 }
 .m-sublink:hover { background: var(--indigo-50); color: var(--indigo-700); border-left-color: var(--indigo-600); }
+/* track links: one soft panel; "Track N" as a small eyebrow, the theme as the label, arrow on the right */
+.mobile-submenu > ul:has(.m-track) { padding-left: 0; }
+.mobile-submenu > ul:has(.m-track) > li:first-child { margin-top: 2px; }
+.mobile-submenu > ul:has(.m-track) > li:last-child { margin-bottom: 14px; }
+.mobile-submenu > ul:has(.m-track) > li { background: #f7f5ef; }
+.mobile-submenu > ul:has(.m-track) > li:first-child { border-radius: 14px 14px 0 0; }
+.mobile-submenu > ul:has(.m-track) > li:last-child { border-radius: 0 0 14px 14px; }
+.mobile-submenu > ul:has(.m-track) > li + li { border-top: 1px solid #ebe6da; }
+.m-sublink.m-track {
+  display: flex; align-items: center; gap: 14px; padding: 13px 16px;
+  border-left: 0; border-radius: inherit; color: var(--indigo-950);
+}
+.m-track:hover, .m-track:active { background: #efe9dc; color: var(--indigo-950); }
+.m-text { flex: 1; display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.m-text small {
+  font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--amber-600);
+}
+.m-text b { font-size: 15px; font-weight: 500; line-height: 1.35; color: var(--indigo-950); }
+.m-arrow { flex-shrink: 0; font-size: 12px; color: #a8a293; transition: transform 0.2s var(--ease-out), color 0.2s; }
+.m-track:hover .m-arrow, .m-track:active .m-arrow { color: var(--indigo-700); transform: translateX(2px); }
 
 
 /* ── 8. Hero offset syncs smoothly with header height ────── */
