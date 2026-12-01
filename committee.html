@@ -45,10 +45,10 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   <link rel="stylesheet" href="assets/styles/fa-subset.css?v=76fd3ad9" />
 
   <!-- Project Stylesheet -->
-  <link rel="stylesheet" href="assets/styles/main.min.css?v=7a04bc73" />
+  <link rel="stylesheet" href="assets/styles/main.min.css?v=e1835e09" />
 
   <!-- Tailwind utilities load after main.css, as the CDN build did, so they win ties -->
-  <link rel="stylesheet" href="assets/styles/tailwind.css?v=182fc394" />
+  <link rel="stylesheet" href="assets/styles/tailwind.css?v=1199b084" />
 </head>
 
 <body data-own-meta class="font-sans bg-white text-gray-800 antialiased">
@@ -261,16 +261,49 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 </section>
 
 
-<footer class="bg-primary-950 text-white/70 text-sm">
-  <div class="container mx-auto grid gap-10 md:grid-cols-4">
-    <div class="md:col-span-2">
-      <a href="https://christuniversity.in/" target="_blank" rel="noopener" class="logo-link" aria-label="CHRIST (Deemed to be University), opens in a new tab">
-        <img src="assets/images/logos/CULOGO25_White.webp" width="331" height="112" loading="lazy" decoding="async" alt="CHRIST (Deemed to be University)" class="h-14 w-auto mb-5" />
-      </a>
-      <p class="max-w-sm leading-relaxed">SAINTS 2027, the International Conference on Scientific Advances in Natural &amp; Technological Sciences, is organised by the <a href="https://christuniversity.in/schools/school-of-sciences" target="_blank" rel="noopener" class="inline-link">School of Sciences</a>.</p>
+<footer class="site-footer">
 
-      <p class="foot-h mt-8">Follow CHRIST (Deemed to be University)</p>
-      <ul class="socials">
+  <!-- Info -->
+  <div class="container mx-auto foot-info">
+    <div class="foot-org">
+      <p class="foot-h">Organised by</p>
+      <a href="https://christuniversity.in/" target="_blank" rel="noopener" class="logo-link" aria-label="CHRIST (Deemed to be University), opens in a new tab">
+        <img src="assets/images/logos/CULOGO25_White.webp" width="331" height="112" loading="lazy" decoding="async" alt="CHRIST (Deemed to be University)" class="foot-logo" />
+      </a>
+      <p class="foot-about"><a href="https://christuniversity.in/schools/school-of-sciences" target="_blank" rel="noopener" class="foot-a">School of Sciences</a>, CHRIST (Deemed to be University)</p>
+    </div>
+
+    <nav class="foot-explore" aria-label="Footer">
+      <p class="foot-h">Explore</p>
+      <ul class="foot-list">
+        <li><a href="/#about" class="foot-a">About</a></li>
+        <li><a href="/#speakers" class="foot-a">Tracks &amp; speakers</a></li>
+        <li><a href="/#schedule" class="foot-a">Schedule</a></li>
+        <li><a href="/#gallery" class="foot-a">Gallery</a></li>
+        <li><a href="/committee" class="foot-a">Committee</a></li>
+        <li><a href="/abstract" class="foot-a">Abstract submission</a></li>
+        <li><a href="/publications" class="foot-a">Publications</a></li>
+        <li><a href="/registration" class="foot-a">Registration &amp; fees</a></li>
+      </ul>
+    </nav>
+
+    <div class="foot-reach">
+      <p class="foot-h">Contact</p>
+      <ul class="foot-contact">
+        <li>
+          <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
+          <a href="https://maps.app.goo.gl/uuUKjwd8Y8pchqi28" target="_blank" rel="noopener" class="foot-a">CHRIST (Deemed to be University), Bangalore, India</a>
+        </li>
+        <li>
+          <i class="fa-regular fa-calendar" aria-hidden="true"></i>
+          <span data-date="Conference Dates">6&ndash;8 January 2027</span>
+        </li>
+        <li>
+          <i class="fa-regular fa-envelope" aria-hidden="true"></i>
+          <a href="mailto:saints@christuniversity.in" class="foot-a">saints@christuniversity.in</a>
+        </li>
+      </ul>
+      <ul class="socials" aria-label="CHRIST University on social media">
         <li><a href="https://christbangalore.blogspot.com/" target="_blank" rel="noopener" aria-label="Blog"><i class="fa-brands fa-blogger-b"></i></a></li>
         <li><a href="https://www.youtube.com/thechristuniversity" target="_blank" rel="noopener" aria-label="YouTube"><i class="fa-brands fa-youtube"></i></a></li>
         <li><a href="https://www.facebook.com/www.christuniversity.in/" target="_blank" rel="noopener" aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i></a></li>
@@ -279,42 +312,20 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <li><a href="https://x.com/christbangalore" target="_blank" rel="noopener" aria-label="X"><i class="fa-brands fa-x-twitter"></i></a></li>
       </ul>
     </div>
-    <div>
-      <p class="foot-h">Conference</p>
-      <ul class="space-y-2.5">
-        <li><a href="/#about" class="foot-a">About</a></li>
-        <li><a href="/#speakers" class="foot-a">Tracks &amp; speakers</a></li>
-        <li><a href="/#schedule" class="foot-a">Schedule</a></li>
-        <li><a href="/#gallery" class="foot-a">Gallery</a></li>
-        <li><a href="/registration" class="foot-a">Registration &amp; fees</a></li>
-        <li><a href="/committee" class="foot-a">Organizing committee</a></li>
-      </ul>
-    </div>
-    <div>
-      <p class="foot-h">Venue</p>
-      <a href="https://maps.app.goo.gl/uuUKjwd8Y8pchqi28" target="_blank" rel="noopener" class="foot-a leading-relaxed block">
-        CHRIST (Deemed to be University),<br />Bangalore, India <i class="fa-solid fa-arrow-up-right-from-square text-[10px] ml-1"></i>
-      </a>
-      <p class="mt-3" data-date="Conference Dates">6&ndash;8 January 2027</p>
-
-      <p class="foot-h mt-8">Contact</p>
-      <a href="mailto:saints@christuniversity.in" class="foot-a">saints@christuniversity.in</a>
-    </div>
   </div>
-  <div class="border-t border-white/10">
-    <div class="container mx-auto py-5 text-xs text-white/50 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
-      <span data-site-text="footer_text">&copy; 2027 SAINTS Organizing Committee. All rights reserved.</span>
-      <span>Designed &amp; developed by
-        <a href="https://adarshg.dev" target="_blank" rel="noopener" class="credit">Adarsh Gupta</a> and
-        <a href="https://abhinavjain.dev" target="_blank" rel="noopener" class="credit">Abhinav Jain</a>
 
-      </span>
+
+  <div class="foot-bottom">
+    <div class="container mx-auto foot-bottom-inner">
+      <p data-site-text="footer_text">&copy; 2027 SAINTS Organizing Committee. All rights reserved.</p>
+      <p class="foot-credit">Designed &amp; developed by <a href="https://adarshg.dev" target="_blank" rel="noopener">Adarsh Gupta</a> and <a href="https://abhinavjain.dev" target="_blank" rel="noopener">Abhinav Jain</a></p>
+      <a href="#top" class="foot-top">Back to top <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
     </div>
   </div>
 </footer>
 
-<script defer src="assets/js/main.js?v=0d5c8b4e"></script>
-<script defer src="assets/js/backend.js?v=051dc096" data-snapshot="assets/js/snapshot.js?v=7a0e2d7f"></script>
+<script defer src="assets/js/main.js?v=e0f2a036"></script>
+<script defer src="assets/js/backend.js?v=768a1ac7" data-snapshot="assets/js/snapshot.js?v=7a0e2d7f"></script>
 
 </body>
 </html>

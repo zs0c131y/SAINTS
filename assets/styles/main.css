@@ -425,7 +425,6 @@ body { background: #fff; color: #1f2937; }
 
 /* Venue link in facts */
 .fact-link { display: block; line-height: 1.35; transition: color 0.2s; }
-.fact-link i { font-size: 10px; margin-left: 4px; color: var(--amber-600); }
 .fact-link:hover { color: var(--indigo-700); text-decoration: underline; text-underline-offset: 3px; }
 
 /* Socials & credits */
@@ -615,7 +614,6 @@ img, video, svg { max-width: 100%; }
 
 /* Page heroes and footer take their vertical padding from the same token */
 #page-hero > .container { padding-top: var(--section-y); padding-bottom: var(--section-y); }
-footer > .container:first-child { padding-top: calc(var(--section-y) * 0.6); padding-bottom: calc(var(--section-y) * 0.6); }
 
 /* Hero text stays legible over the un-tinted photo */
 #hero h1, #hero .eyebrow, #hero .btn-outline-light { text-shadow: 0 2px 18px rgba(0, 0, 0, 0.55); }
@@ -1128,3 +1126,64 @@ p, li, dd, summary, figcaption { text-wrap: pretty; }
 }
 @keyframes splash-in { from { opacity: 0; transform: translateY(8px) scale(0.98); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .splash-inner { animation: none; } .splash-on #splash { transition: none; } }
+
+/* -- 22. Footer: sign-off, info row, wordmark ----------------- */
+.site-footer {
+  position: relative; overflow: hidden; color: rgba(255,255,255,0.68); font-size: 0.875rem;
+  border-top: 1px solid rgba(255,255,255,0.08);
+  background:
+    radial-gradient(60% 80% at 85% 0%, rgba(196,154,44,0.14), transparent 60%),
+    radial-gradient(50% 60% at 0% 100%, rgba(60,96,170,0.22), transparent 65%),
+    #081330;
+}
+
+/* info row */
+.site-footer .foot-info {
+  display: grid; gap: 40px; grid-template-columns: 1fr;
+  padding-top: clamp(56px, 7vw, 88px); padding-bottom: clamp(48px, 6vw, 72px);
+}
+@media (min-width: 768px)  { .site-footer .foot-info { grid-template-columns: 1fr 1fr; } .foot-explore { grid-row: span 2; } }
+@media (min-width: 1024px) { .site-footer .foot-info { grid-template-columns: 1fr 1.5fr 1.1fr; gap: 56px; } .foot-explore { grid-row: auto; } }
+.site-footer .foot-h { color: rgba(255,255,255,0.45); font-size: 11px; margin-bottom: 16px; }
+.foot-logo { height: 48px; width: auto; margin-left: -8px; } /* the logo file has built-in left padding */
+.foot-about { margin-top: 12px; line-height: 1.6; }
+.foot-list { columns: 2; column-gap: 24px; }
+.foot-list li { break-inside: avoid; margin-bottom: 12px; }
+.foot-a { color: rgba(255,255,255,0.82); transition: color 0.2s; }
+.foot-a:hover, .foot-a:focus-visible { color: #fff; text-decoration: underline; text-decoration-color: var(--amber-400); text-underline-offset: 4px; }
+.foot-contact { display: grid; gap: 14px; }
+.foot-contact li { display: grid; grid-template-columns: 16px 1fr; gap: 12px; align-items: start; line-height: 1.55; }
+.foot-contact i { margin-top: 3px; font-size: 14px; color: var(--amber-400); }
+.site-footer .socials { gap: 8px; margin-top: 22px; }
+.site-footer .socials a { width: 36px; height: 36px; font-size: 14px; border-color: rgba(255,255,255,0.18); }
+
+/* bottom bar */
+.foot-bottom { position: relative; border-top: 1px solid rgba(255,255,255,0.08); background: rgba(0,0,0,0.25); }
+.foot-bottom-inner {
+  display: flex; flex-direction: column; gap: 10px; padding-top: 20px; padding-bottom: 20px;
+  font-size: 12.5px; color: rgba(255,255,255,0.5);
+}
+@media (min-width: 900px) { .foot-bottom-inner { flex-direction: row; align-items: center; gap: 32px; } .foot-credit { margin-left: auto; } }
+.foot-credit a { color: rgba(255,255,255,0.82); font-weight: 500; transition: color 0.2s; }
+.foot-credit a:hover, .foot-credit a:focus-visible { color: #fff; text-decoration: underline; text-decoration-color: var(--amber-400); text-underline-offset: 3px; }
+.foot-top { display: inline-flex; align-items: center; gap: 8px; color: rgba(255,255,255,0.7); font-weight: 500; transition: color 0.2s; align-self: flex-start; }
+.foot-top i { transform: rotate(-90deg); font-size: 11px; transition: transform 0.2s var(--ease-out); }
+.foot-top:hover { color: var(--amber-400); }
+.foot-top:hover i { transform: rotate(-90deg) translateX(2px); }
+@media (min-width: 900px) { .foot-top { align-self: auto; padding-left: 24px; border-left: 1px solid rgba(255,255,255,0.12); } }
+
+/* -- 23. New-tab text links: a tilted arrow appears on hover --- */
+a[target="_blank"]:is(.foot-a, .inline-link, .m-sublink, .fact-link)::after,
+.foot-credit a[target="_blank"]::after {
+  content: ""; display: inline-block; width: 0; height: 0.55em; margin-left: 0; vertical-align: 0.12em; /* grows in after the last word on hover */
+  background-color: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 448 512'%3E%3Cpath d='M438.6 278.6c12.5-12.5 12.5-32.8 0-45.3l-160-160c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L338.8 224 32 224c-17.7 0-32 14.3-32 32s14.3 32 32 32l306.7 0L233.4 393.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0l160-160z'/%3E%3C/svg%3E") center/contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 448 512'%3E%3Cpath d='M438.6 278.6c12.5-12.5 12.5-32.8 0-45.3l-160-160c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L338.8 224 32 224c-17.7 0-32 14.3-32 32s14.3 32 32 32l306.7 0L233.4 393.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0l160-160z'/%3E%3C/svg%3E") center/contain no-repeat;
+  opacity: 0; transform: translate(-3px, 3px) rotate(-45deg); pointer-events: none;
+  transition: opacity 0.2s, transform 0.25s var(--ease-out), width 0.2s var(--ease-out), margin-left 0.2s var(--ease-out);
+}
+a[target="_blank"]:is(.foot-a, .inline-link, .m-sublink, .fact-link):is(:hover, :focus-visible)::after,
+.foot-credit a[target="_blank"]:is(:hover, :focus-visible)::after { opacity: 1; width: 0.55em; margin-left: 0.25em; transform: translate(0, 0) rotate(-45deg); }
+@media (prefers-reduced-motion: reduce) {
+  a[target="_blank"]:is(.foot-a, .inline-link, .m-sublink, .fact-link)::after, .foot-credit a[target="_blank"]::after { transition: none; }
+}
+.m-sublink[target="_blank"] { position: relative; }
+.m-sublink[target="_blank"]::after { position: absolute; margin: 0; width: 0.55em; top: calc(50% - 0.28em); right: 16px; }
