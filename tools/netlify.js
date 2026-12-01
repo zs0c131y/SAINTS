@@ -20,7 +20,7 @@ fs.cpSync(path.join(root, 'assets'), path.join(dist, 'assets'), {
 
 fs.writeFileSync(path.join(dist, '_redirects'), [
   '/index.html / 301!',
-  ...['abstract', 'committee', 'registration', 'track'].map(page => `/${page}.html /${page} 301!`),
+  ...['abstract', 'committee', 'publications', 'registration', 'track'].map(page => `/${page}.html /${page} 301!`),
   '',
 ].join('\n'));
 
