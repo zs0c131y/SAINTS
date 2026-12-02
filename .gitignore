@@ -1,2 +1,6 @@
 node_modules/
 dist/
+
+# Local-only: Vercel CLI link and env secrets
+.vercel/
+.env*.local
