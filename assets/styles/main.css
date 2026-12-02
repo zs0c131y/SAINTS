@@ -1190,26 +1190,34 @@ a[target="_blank"]:is(.foot-a, .inline-link, .m-sublink, .fact-link):is(:hover, 
 
 
 /* ── Page transitions and entrances ─────────────────────────
-   Moving between pages cross-fades: the old page lifts away and the new one
-   settles in (browsers with cross-document view transitions; others just load).
+   Moving between pages: the old page stays visible and recedes (shrinks a little,
+   dims, rounds its corners) while the new page slides up over it, so the screen
+   is never blank. The header is lifted out only while a transition runs; naming it
+   all the time would cut its frosted-glass blur off from the page behind it.
+   Browsers without cross-document view transitions just load the page.
    Inner-page heroes stagger in and the hero photo eases out of a slight zoom.
    Everything here is skipped when the visitor asks for reduced motion.        */
 @media (prefers-reduced-motion: no-preference) {
   @view-transition { navigation: auto; }
-  #main-header { view-transition-name: site-header; }   /* stays put while the page changes */
 
-  ::view-transition-old(root) { animation: vt-out 0.26s cubic-bezier(0.4, 0, 1, 1) both; }
-  ::view-transition-new(root) { animation: vt-in 0.5s var(--ease-out) 0.06s both; }
+  html:active-view-transition #main-header { view-transition-name: site-header; }
+  ::view-transition-group(site-header) { animation-duration: 0.5s; animation-timing-function: var(--ease-out); }
 
-  #hero > img, #page-hero > img { animation: hero-zoom 1.6s var(--ease-out) both; }
+  ::view-transition-old(root),
+  ::view-transition-new(root) { mix-blend-mode: normal; animation-duration: 0.75s; animation-timing-function: cubic-bezier(0.65, 0, 0.15, 1); animation-fill-mode: both; }
+  ::view-transition-old(root) { animation-name: vt-recede; transform-origin: 50% 30%; }
+  ::view-transition-new(root) { animation-name: vt-rise; box-shadow: 0 -24px 60px -20px rgba(8, 19, 48, 0.45); }
+  ::view-transition-image-pair(root) { background: var(--indigo-950); }
 
-  #page-hero > .container > * { animation: hero-rise 0.8s var(--ease-out) both; }
-  #page-hero > .container > :nth-child(2) { animation-delay: 0.08s; }
-  #page-hero > .container > :nth-child(3) { animation-delay: 0.16s; }
-  #page-hero > .container > :nth-child(4) { animation-delay: 0.24s; }
-  #page-hero > .container > :nth-child(n+5) { animation-delay: 0.32s; }
+  #hero > img, #page-hero > img { animation: hero-zoom 1.8s var(--ease-out) both; }
+
+  #page-hero > .container > * { animation: hero-rise 0.9s var(--ease-out) 0.2s both; }
+  #page-hero > .container > :nth-child(2) { animation-delay: 0.28s; }
+  #page-hero > .container > :nth-child(3) { animation-delay: 0.36s; }
+  #page-hero > .container > :nth-child(4) { animation-delay: 0.44s; }
+  #page-hero > .container > :nth-child(n+5) { animation-delay: 0.52s; }
 }
-@keyframes vt-out { to   { opacity: 0; transform: translate3d(0, -10px, 0); } }
-@keyframes vt-in  { from { opacity: 0; transform: translate3d(0, 14px, 0); } }
-@keyframes hero-zoom { from { transform: scale(1.06); } }
-@keyframes hero-rise { from { opacity: 0; transform: translate3d(0, 16px, 0); } }
+@keyframes vt-recede { to { transform: scale(0.92); filter: brightness(0.45); border-radius: 18px; } }
+@keyframes vt-rise { from { transform: translate3d(0, 100%, 0); } }
+@keyframes hero-zoom { from { transform: scale(1.08); } }
+@keyframes hero-rise { from { opacity: 0; transform: translate3d(0, 22px, 0); } }
