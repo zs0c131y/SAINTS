@@ -195,9 +195,20 @@
   };
   const WORDS = ['zero','one','two','three','four','five','six','seven','eight','nine','ten'];
 
+  // Content from the sheet fades in as it scrolls into view. When a box is drawn again
+  // (live data replacing the snapshot) it shows at once, so nothing on screen flickers.
+  let revealIO = null;
+  const stillMotion = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   function reveal(node) {
-    $$('[data-reveal]', node).forEach(n => n.classList.add('is-in'));
-    if (node.hasAttribute && node.hasAttribute('data-reveal')) node.classList.add('is-in');
+    const list = $$('[data-reveal]', node);
+    if (node.hasAttribute && node.hasAttribute('data-reveal')) list.push(node);
+    const again = node.dataset && node.dataset.revealed;
+    if (node.dataset) node.dataset.revealed = '1';
+    if (again || stillMotion() || !('IntersectionObserver' in window)) { list.forEach(n => n.classList.add('is-in')); return; }
+    revealIO = revealIO || new IntersectionObserver(entries => entries.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add('is-in'); revealIO.unobserve(e.target); }
+    }), { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+    list.forEach(n => { if (!n.classList.contains('is-in')) revealIO.observe(n); });
   }
   function show(section) {
     if (!section) return;
@@ -487,9 +498,14 @@
     groups.forEach((list, cat) => {
       const g = el('div', 'cm-group');
       if (cat) g.appendChild(el('h3', 'cm-role', cat));
-      const grid = el('div', 'speaker-grid'); list.forEach(s => grid.appendChild(speakerCard(s)));
+      const grid = el('div', 'speaker-grid');
+      list.forEach((s, i) => {
+        const card = speakerCard(s); card.setAttribute('data-reveal', ''); card.style.setProperty('--d', (i % 4) * 70 + 'ms');
+        grid.appendChild(card);
+      });
       g.appendChild(grid); sbox.appendChild(g);
     });
+    reveal(sbox);
     const sec = $('[data-tp-section="speakers"]'); if (sec) sec.hidden = !spk.length;
 
     // schedule embeds for this track

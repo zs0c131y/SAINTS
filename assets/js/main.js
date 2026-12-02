@@ -173,6 +173,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
   /* ── 7. Reveal-on-scroll for page sections ─────────────── */
+  // Section headings on pages written without data-reveal fade in too.
+  document.querySelectorAll('.section .eyebrow, .section .h2, .section h2').forEach(h => {
+    if (!h.closest('[data-reveal]')) h.setAttribute('data-reveal', '');
+  });
   const revealEls = document.querySelectorAll('[data-reveal]');
   if ('IntersectionObserver' in window) {
     const ro = new IntersectionObserver((entries) => {
