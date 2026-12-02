@@ -51,10 +51,27 @@
   // Used only while the `tracks` tab doesn't exist yet.
   const TRACKS_FALLBACK = [
     { id: '1', title: 'Track 1', theme: 'Materials for Advanced Applications' },
-    { id: '2', title: 'Track 2', theme: 'Frontier in Life Sciences, Climate Change & Sustainable Technologies' },
-    { id: '3', title: 'Track 3', theme: 'Scalable Mathematical & Statistical Solutions Through Modelling, Analysis and Computation' },
+    { id: '2', title: 'Track 2', theme: 'Frontiers in Life Sciences, Climate Change and Sustainable Technologies' },
+    { id: '3', title: 'Track 3', theme: 'Scalable Mathematical and Statistical Solutions through Modelling, Analysis, and Computation' },
     { id: '4', title: 'Track 4', theme: 'From Innovation to Implementation: Advancing Next Generation Technologies' },
   ];
+
+  // Themes covered by each track. A `track_topics` column in the `tracks` tab (one theme per
+  // line, or separated by ";") replaces these for that track.
+  const TRACK_TOPICS = {
+    '1': ['Energy Materials', 'Smart Materials', 'Flexible and Printable Materials', '2D and Nanomaterials',
+          'Sensor and Actuator Materials', 'Quantum and Photonic Materials'],
+    '2': ['Health, Plant and Animal Sciences', 'Agricultural and Food Science Technology', 'Micro and Marine Biology',
+          'Biological and Biochemical Sciences', 'Climate Change and Environmental Biotechnology', 'Herbal Drug Technology'],
+    '3': ['Fluid Mechanics', 'Graph and Automata Theory', 'Mathematical Modelling', 'Numerical and Functional Analysis',
+          'Predictive Analytics and Forecasting', 'Industrial Decision Making and Optimization',
+          'Big Data Analytics and Computational Statistics'],
+    '4': ['Artificial Intelligence and Machine Learning for Real-World Applications',
+          'Edge Computing, Intelligent IoT and Cyber-Physical Systems', 'Trustworthy, Explainable and Human-Centered AI',
+          'Federated Learning, Privacy and Secure Data Analytics', 'Cloud Computing, Data Engineering and Real-Time Analytics',
+          'Quantum Computing and Emerging Computational Paradigms', 'Sustainable and Green Computing Technologies'],
+  };
+  const splitTopics = v => String(v || '').split(/\r?\n|;/).map(x => x.trim()).filter(Boolean);
 
   /* ── CSV ───────────────────────────────────────────────── */
   function parseCSV(text) {
@@ -247,14 +264,18 @@
   function getTracks() {
     let list;
     if (D.tracks && D.tracks.length) {
-      list = D.tracks.map(r => ({ id: r.track_id, title: r.track_title || 'Track ' + r.track_id, theme: r.track_theme || '' }));
+      list = D.tracks.map(r => ({ id: r.track_id, title: r.track_title || 'Track ' + r.track_id, theme: r.track_theme || '',
+        topics: splitTopics(r.track_topics) }));
     } else if (D.tracks_missing) {
       list = TRACKS_FALLBACK.slice();
     } else {
       list = [];
     }
     const spk = D.speakers || [];
-    list.forEach(t => { t.count = spk.filter(s => s.speaker_track === t.id).length; });
+    list.forEach(t => {
+      t.count = spk.filter(s => s.speaker_track === t.id).length;
+      if (!t.topics || !t.topics.length) t.topics = (TRACK_TOPICS[t.id] || []).slice();
+    });
     return list.sort((a, b) => Number(a.id) - Number(b.id));
   }
 
@@ -480,7 +501,7 @@
     document.title = t.title + (t.theme ? ': ' + t.theme : '') + ' | ' + (OPT.site_fullname || 'SAINTS 2027');
     // each track is its own indexable page: give it its own canonical URL and social/search text
     const url = 'https://saints.christuniversity.in/track?track=' + encodeURIComponent(t.id);
-    const desc = t.title + (t.theme ? ': ' + t.theme + '. ' : '. ') + 'Speakers and schedule for this ' + (OPT.site_fullname || 'SAINTS 2027') + ' track.';
+    const desc = t.title + (t.theme ? ': ' + t.theme + '. ' : '. ') + 'Themes, speakers and schedule for this ' + (OPT.site_fullname || 'SAINTS 2027') + ' track.';
     const setHead = (sel, make, attr, val) => { let n = $(sel); if (!n) { n = make(); document.head.appendChild(n); } n.setAttribute(attr, val); };
     const mk = (tag, a, v) => () => { const n = document.createElement(tag); n.setAttribute(a, v); return n; };
     setHead('link[rel="canonical"]', mk('link', 'rel', 'canonical'), 'href', url);
@@ -488,6 +509,19 @@
     setHead('meta[property="og:title"]', mk('meta', 'property', 'og:title'), 'content', document.title);
     setHead('meta[property="og:description"]', mk('meta', 'property', 'og:description'), 'content', desc);
     setHead('meta[property="og:url"]', mk('meta', 'property', 'og:url'), 'content', url);
+
+    // themes covered by this track
+    const tbox = $('[data-tp="topics"]');
+    if (tbox) {
+      tbox.innerHTML = '';
+      t.topics.forEach((name, i) => {
+        const li = el('li', 'topic'); li.setAttribute('data-reveal', ''); li.style.setProperty('--d', (i % 4) * 60 + 'ms');
+        li.append(el('span', 'topic-n', pad2(i + 1)), el('span', 'topic-name', name));
+        tbox.appendChild(li);
+      });
+      reveal(tbox);
+    }
+    const tsec = $('[data-tp-section="topics"]'); if (tsec) tsec.hidden = !t.topics.length;
 
     // speakers, grouped by category (sheet order)
     const sbox = $('[data-tp="speakers"]');
