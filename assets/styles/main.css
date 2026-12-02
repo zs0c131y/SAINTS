@@ -1187,3 +1187,29 @@ a[target="_blank"]:is(.foot-a, .inline-link, .m-sublink, .fact-link):is(:hover, 
 }
 .m-sublink[target="_blank"] { position: relative; }
 .m-sublink[target="_blank"]::after { position: absolute; margin: 0; width: 0.55em; top: calc(50% - 0.28em); right: 16px; }
+
+
+/* ── Page transitions and entrances ─────────────────────────
+   Moving between pages cross-fades: the old page lifts away and the new one
+   settles in (browsers with cross-document view transitions; others just load).
+   Inner-page heroes stagger in and the hero photo eases out of a slight zoom.
+   Everything here is skipped when the visitor asks for reduced motion.        */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  #main-header { view-transition-name: site-header; }   /* stays put while the page changes */
+
+  ::view-transition-old(root) { animation: vt-out 0.26s cubic-bezier(0.4, 0, 1, 1) both; }
+  ::view-transition-new(root) { animation: vt-in 0.5s var(--ease-out) 0.06s both; }
+
+  #hero > img, #page-hero > img { animation: hero-zoom 1.6s var(--ease-out) both; }
+
+  #page-hero > .container > * { animation: hero-rise 0.8s var(--ease-out) both; }
+  #page-hero > .container > :nth-child(2) { animation-delay: 0.08s; }
+  #page-hero > .container > :nth-child(3) { animation-delay: 0.16s; }
+  #page-hero > .container > :nth-child(4) { animation-delay: 0.24s; }
+  #page-hero > .container > :nth-child(n+5) { animation-delay: 0.32s; }
+}
+@keyframes vt-out { to   { opacity: 0; transform: translate3d(0, -10px, 0); } }
+@keyframes vt-in  { from { opacity: 0; transform: translate3d(0, 14px, 0); } }
+@keyframes hero-zoom { from { transform: scale(1.06); } }
+@keyframes hero-rise { from { opacity: 0; transform: translate3d(0, 16px, 0); } }
