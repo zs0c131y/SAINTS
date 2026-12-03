@@ -1,0 +1,18 @@
+{
+  "extraKnownMarketplaces": {
+    "thedotmack": {
+      "source": { "source": "github", "repo": "thedotmack/claude-mem" }
+    },
+    "ponytail": {
+      "source": { "source": "github", "repo": "DietrichGebert/ponytail" }
+    },
+    "emotix": {
+      "source": { "source": "github", "repo": "emotixco/claude-skills-founder" }
+    }
+  },
+  "enabledPlugins": {
+    "claude-mem@thedotmack": true,
+    "ponytail@ponytail": true,
+    "founder@emotix": true
+  }
+}
