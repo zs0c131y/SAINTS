@@ -1,11 +1,12 @@
 {
   "name": "saints-2027",
   "private": true,
-  "description": "SAINTS 2027 conference website (static). Run `npm run build:css` after changing Tailwind classes in the HTML or JS, or editing assets/styles/main.css (it also writes main.min.css, which the pages load), and `npm run snapshot` after the Google Sheet changes.",
+  "description": "SAINTS 2027 conference website (static). Run `npm run build:css` after changing Tailwind classes in the HTML or JS, or editing assets/styles/main.css (it also writes main.min.css, which the pages load), `npm run snapshot` after the Google Sheet changes. `npm run schedule` re-bakes the schedule page from its sheet (the page also updates itself live).",
   "scripts": {
     "dev": "sirv . --dev --host 127.0.0.1 --port 8080",
     "build:css": "tailwindcss -c tailwind.config.js -i assets/styles/tailwind.src.css -o assets/styles/tailwind.css --minify && esbuild assets/styles/main.css --minify --outfile=assets/styles/main.min.css",
     "snapshot": "node tools/snapshot.js",
+    "schedule": "node tools/schedule.js",
     "stamp": "node tools/stamp.js",
     "netlify": "npm run build:css && npm run stamp && node tools/netlify.js"
   },
