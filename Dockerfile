@@ -5,7 +5,7 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
 COPY . .
-RUN npm run build:css && npm run stamp \
+RUN npm run build:css && npm run tracks && npm run stamp \
  && rm assets/styles/main.css assets/styles/tailwind.src.css
 
 # Serve stage: only the site itself, no sources or build tooling.

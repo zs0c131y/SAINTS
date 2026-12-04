@@ -6,3 +6,5 @@ dist/
 .env*.local
 
 .claude/launch.json
+# prerendered by tools/tracks.js at build time
+track-[0-9]*.html
