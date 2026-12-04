@@ -117,23 +117,44 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   ]
 }
   </script>
-  <script>try{if(!sessionStorage.getItem('splash')){document.documentElement.classList.add('splash-on');}}catch(e){}</script>
+  <!-- splash only on a real first arrival: not on reload, back/forward, from another page of this site, prerender, a background tab or Data Saver -->
+  <script>try{var n=performance.getEntriesByType('navigation')[0],c=navigator.connection;if(!sessionStorage.getItem('splash')&&(!n||n.type==='navigate')&&document.referrer.indexOf(location.origin)!==0&&!document.prerendering&&document.visibilityState==='visible'&&!(c&&c.saveData))document.documentElement.classList.add('splash-on','splash-hold');sessionStorage.setItem('splash','1')}catch(e){}</script>
   <link rel="author" href="https://adarshg.dev" />
 </head>
 
 <body data-own-meta class="font-sans bg-white text-gray-800 antialiased">
 <div id="splash" aria-hidden="true">
   <div class="splash-inner">
-    <img src="assets/images/logos/christ_main_blue-gold.webp" width="400" height="128" alt="" class="splash-logo" />
-    <span class="splash-rule"></span>
-    <img src="assets/images/logos/saints_main.webp" width="330" height="128" alt="" class="splash-logo" />
+    <div class="splash-lockup">
+      <span class="splash-side splash-a"><img src="assets/images/logos/christ-hq.webp" srcset="assets/images/logos/christ-hq-600.webp 600w, assets/images/logos/christ-hq.webp 1200w" sizes="(max-width: 639px) 76vw, 390px" width="1200" height="382" alt="" class="splash-logo" fetchpriority="high" /></span>
+      <span class="splash-rule"></span>
+      <span class="splash-side splash-b"><img src="assets/images/logos/saints-hq.webp" srcset="assets/images/logos/saints-hq-500.webp 500w, assets/images/logos/saints-hq.webp 1000w" sizes="(max-width: 639px) 76vw, 320px" width="1000" height="390" alt="" class="splash-logo" fetchpriority="high" /></span>
+    </div>
+    <span class="splash-bar"><i></i></span>
+    <p class="splash-date">6&ndash;8 January 2027 <i>&middot;</i> Bangalore</p>
   </div>
-  <script>(function(){var d=document,el=d.getElementById('splash'),t0=Date.now(),done=0;
-  function hide(){if(done)return;done=1;el.classList.add('splash-out');try{sessionStorage.setItem('splash','1')}catch(e){}setTimeout(function(){el.remove();d.documentElement.classList.remove('splash-on')},500)}
-  function go(){setTimeout(hide,Math.max(0,900-(Date.now()-t0)))}
-  if(!d.documentElement.classList.contains('splash-on')){el.remove();return}
-  if(d.readyState==='complete')go();else addEventListener('load',go);
-  setTimeout(hide,3000)})();</script>
+  <script>(function(){var d=document,h=d.documentElement,el=d.getElementById('splash'),t0=Date.now(),tR=0,done=0,real=0,MIN=1600,MAX=3400;
+  if(!h.classList.contains('splash-on')){el.remove();return}
+  /* start only once the logos are decoded and the date's font is in, so everything plays from one moment */
+  function start(){if(tR)return;tR=Date.now();el.classList.add('splash-ready');draw()}
+  var waits=[].map.call(el.querySelectorAll('img'),function(i){return i.decode?i.decode().catch(function(){}):0});
+  if(d.fonts&&d.fonts.load)waits.push(d.fonts.load('400 20px Newsreader').catch(function(){}));
+  Promise.all(waits).then(start);setTimeout(start,900);
+  /* the gold line fills over the hold, but never past what has really loaded (page, fonts, hero image) */
+  function step(){real=Math.max(real,Math.min(real+0.3,0.84))}
+  function draw(){if(done)return;var p=Math.min(real,(Date.now()-tR)/MIN);el.style.setProperty('--p',p);
+    if(p>=1){hide();return}setTimeout(draw,40)}
+  function kill(){if(el.parentNode)el.remove();h.classList.remove('splash-on','splash-hold','splash-out')}
+  function hide(){if(done)return;done=1;start();el.style.setProperty('--p',1);
+    setTimeout(function(){
+      /* part the sheet along the gold line */
+      var b=el.querySelector('.splash-bar').getBoundingClientRect();el.style.setProperty('--split',Math.round(b.top+b.height/2)+'px');
+      h.classList.add('splash-out');h.classList.remove('splash-hold');setTimeout(kill,1300)},300)}
+  if(d.fonts&&d.fonts.ready)d.fonts.ready.then(step);
+  d.addEventListener('DOMContentLoaded',function(){step();var hero=d.querySelector('#hero>img');
+    if(!hero||hero.complete)real=1;else{hero.addEventListener('load',function(){real=1});hero.addEventListener('error',function(){real=1})}});
+  setTimeout(hide,MAX);
+  addEventListener('pageshow',function(e){if(e.persisted)kill()})})();</script>
 </div>
 <!-- Google Tag Manager (noscript) -->
 <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-WCSXFZ7L"
