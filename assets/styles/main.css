@@ -1176,10 +1176,9 @@ p, li, dd, summary, figcaption { text-wrap: pretty; }
   .foot-credit { order: 0; flex-basis: auto; margin-left: auto; padding-top: 0; border-top: 0; }
 }
 .foot-credit { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; }
-.fc-by { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin: 0; }
-.fc-label { font-size: 10.5px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(255,255,255,0.42); }
-.fc-names { display: inline-flex; align-items: baseline; gap: 7px; }
-.fc-amp { font-family: var(--font-display); font-style: italic; color: var(--amber-400); }
+.fc-by { margin: 0; line-height: 1.7; }
+.fc-label { margin-right: 6px; font-size: 10.5px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(255,255,255,0.42); }
+.fc-amp { margin: 0 3px; font-family: var(--font-display); font-style: italic; color: var(--amber-400); }
 .fc-by a { color: rgba(255,255,255,0.88); font-weight: 500; transition: color 0.2s; }
 .fc-by a:hover, .fc-by a:focus-visible { color: #fff; text-decoration: underline; text-decoration-color: var(--amber-400); text-underline-offset: 3px; }
 .fc-report { display: inline-flex; align-items: center; gap: 7px; padding: 4px 11px; border: 1px solid rgba(255,255,255,0.14); border-radius: 999px;
