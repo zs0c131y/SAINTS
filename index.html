@@ -133,21 +133,27 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <span class="splash-bar"><i></i></span>
     <p class="splash-date">6&ndash;8 January 2027 <i>&middot;</i> Bangalore</p>
   </div>
-  <script>(function(){var d=document,h=d.documentElement,el=d.getElementById('splash'),t0=Date.now(),done=0,real=0,MIN=1600,MAX=3000;
+  <script>(function(){var d=document,h=d.documentElement,el=d.getElementById('splash'),t0=Date.now(),tR=0,done=0,real=0,MIN=1600,MAX=3400;
   if(!h.classList.contains('splash-on')){el.remove();return}
-  /* the gold line fills over the hold, but never past what has really loaded (logos, page, fonts, hero image) */
-  function step(){real=Math.max(real,Math.min(real+0.28,0.84))}
-  function draw(){if(done)return;var p=Math.min(real,(Date.now()-t0)/MIN);el.style.setProperty('--p',p);
+  /* start only once the logos are decoded and the date's font is in, so everything plays from one moment */
+  function start(){if(tR)return;tR=Date.now();el.classList.add('splash-ready');draw()}
+  var waits=[].map.call(el.querySelectorAll('img'),function(i){return i.decode?i.decode().catch(function(){}):0});
+  if(d.fonts&&d.fonts.load)waits.push(d.fonts.load('400 20px Newsreader').catch(function(){}));
+  Promise.all(waits).then(start);setTimeout(start,900);
+  /* the gold line fills over the hold, but never past what has really loaded (page, fonts, hero image) */
+  function step(){real=Math.max(real,Math.min(real+0.3,0.84))}
+  function draw(){if(done)return;var p=Math.min(real,(Date.now()-tR)/MIN);el.style.setProperty('--p',p);
     if(p>=1){hide();return}setTimeout(draw,40)}
   function kill(){if(el.parentNode)el.remove();h.classList.remove('splash-on','splash-hold','splash-out')}
-  function hide(){if(done)return;done=1;el.style.setProperty('--p',1);
-    setTimeout(function(){h.classList.add('splash-out');h.classList.remove('splash-hold');setTimeout(kill,900)},350)}
-  function go(){real=1}
-  [].forEach.call(el.querySelectorAll('img'),function(i){i.decode?i.decode().then(step,step):step()});
+  function hide(){if(done)return;done=1;start();el.style.setProperty('--p',1);
+    setTimeout(function(){
+      /* part the sheet along the gold line */
+      var b=el.querySelector('.splash-bar').getBoundingClientRect();el.style.setProperty('--split',Math.round(b.top+b.height/2)+'px');
+      h.classList.add('splash-out');h.classList.remove('splash-hold');setTimeout(kill,1300)},300)}
   if(d.fonts&&d.fonts.ready)d.fonts.ready.then(step);
   d.addEventListener('DOMContentLoaded',function(){step();var hero=d.querySelector('#hero>img');
-    if(!hero||hero.complete)go();else{hero.addEventListener('load',go);hero.addEventListener('error',go)}});
-  draw();setTimeout(hide,MAX);
+    if(!hero||hero.complete)real=1;else{hero.addEventListener('load',function(){real=1});hero.addEventListener('error',function(){real=1})}});
+  setTimeout(hide,MAX);
   addEventListener('pageshow',function(e){if(e.persisted)kill()})})();</script>
 </div>
 <!-- Google Tag Manager (noscript) -->

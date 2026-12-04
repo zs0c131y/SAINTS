@@ -1120,33 +1120,50 @@ p, li, dd, summary, figcaption { text-wrap: pretty; }
 .pub-card figcaption { padding: 12px 16px; border-top: 1px solid #e5e2d8; font-size: .8125rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--indigo-700); text-align: center; }
 @media (max-width: 639px) { .pub-journals .pub-img { height: 120px; padding: 18px; } }
 
-/* Once-per-session splash (home page only): a title page. The centre rule draws, the two logos
-   open out of it, a gold line fills over the hold, never ahead of the real load (hero image), then the sheet lifts
-   like the site's page transition and the hero plays its entrance as it is uncovered. */
+/* Once-per-session splash (home page only): a title page. Nothing plays until both logos are decoded
+   and the Newsreader font is in (so no element appears, blanks while a font swaps, and comes back).
+   Then the centre rule draws, the two logos open out of it, a gold line fills over the hold (never
+   ahead of the real load) and the dates fade up. To leave, the content fades and the sheet parts
+   along the gold line: the top half lifts, the bottom half drops, gold-edged, onto the hero. */
 #splash { display: none; }
 .splash-on #splash { display: flex; position: fixed; inset: 0; z-index: 9999; align-items: center; justify-content: center;
-  background: radial-gradient(120% 80% at 50% 42%, #fff 55%, var(--indigo-50)); border-bottom: 3px solid var(--amber-500);
-  box-shadow: 0 24px 60px -20px rgba(8, 19, 48, 0.45); touch-action: none; overscroll-behavior: contain;
-  transition: transform 0.75s cubic-bezier(0.65, 0, 0.15, 1); }
-.splash-out #splash { transform: translate3d(0, calc(-100% - 70px), 0); pointer-events: none; }
-.splash-inner { display: flex; flex-direction: column; align-items: center; gap: clamp(22px, 4vh, 40px); padding: 0 24px;
-  transition: transform 0.75s cubic-bezier(0.65, 0, 0.15, 1), opacity 0.35s ease; }
-.splash-out .splash-inner { transform: translate3d(0, 40px, 0); opacity: 0; }   /* drifts against the lift */
+  touch-action: none; overscroll-behavior: contain; }
+.splash-on #splash::before, .splash-on #splash::after { content: ""; position: absolute; left: 0; right: 0; z-index: 0;
+  transition: transform 0.9s cubic-bezier(0.6, 0, 0.2, 1) 0.14s, box-shadow 0.25s ease 0.1s; will-change: transform; }
+.splash-on #splash::before { top: 0; height: var(--split, 50%); background: linear-gradient(180deg, var(--indigo-50), #fff 70%); }
+.splash-on #splash::after { top: var(--split, 50%); bottom: 0; background: linear-gradient(180deg, #fff 30%, var(--indigo-50)); }
+.splash-out #splash { pointer-events: none; }
+.splash-out #splash::before { transform: translate3d(0, calc(-100% - 64px), 0);
+  box-shadow: 0 2px 0 var(--amber-500), 0 18px 44px -14px rgba(8, 19, 48, 0.5); }
+.splash-out #splash::after { transform: translate3d(0, calc(100% + 64px), 0);
+  box-shadow: 0 -2px 0 var(--amber-500), 0 -18px 44px -14px rgba(8, 19, 48, 0.5); }
+.splash-inner { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: clamp(22px, 4vh, 40px);
+  padding: 0 24px; opacity: 0; }
+.splash-ready .splash-inner { opacity: 1; }
+.splash-out .splash-inner { opacity: 0; transform: scale(0.97); transition: opacity 0.22s ease, transform 0.4s var(--ease-out); }
 .splash-lockup { display: flex; align-items: center; gap: clamp(18px, 3.6vw, 52px); }
 .splash-side { display: block; overflow: hidden; }
 .splash-a { --sx: 104%; --sy: 0px; }
 .splash-b { --sx: -104%; --sy: 0px; }
-.splash-logo { display: block; height: clamp(56px, 10vw, 124px); width: auto; object-fit: contain;
-  animation: splash-open 0.8s var(--ease-out) 0.2s both; }
-.splash-rule { width: 1px; align-self: stretch; background: var(--indigo-600); opacity: 0.3;
-  animation: splash-draw 0.5s var(--ease-out) both; }
-.splash-bar { display: block; width: min(70vw, 420px); height: 2px; border-radius: 2px; overflow: hidden;
-  background: rgba(8, 19, 48, 0.08); animation: splash-draw 0.6s var(--ease-out) 0.45s both; }
+.splash-logo { display: block; height: clamp(56px, 10vw, 124px); width: auto; object-fit: contain; }
+.splash-rule { width: 1px; align-self: stretch; background: var(--indigo-600); opacity: 0.3; }
+.splash-bar { display: block; width: min(70vw, 420px); height: 2px; border-radius: 2px; overflow: hidden; background: rgba(8, 19, 48, 0.08); }
 .splash-bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--amber-600), var(--amber-400));
   transform: scaleX(var(--p, 0)); transform-origin: 0 50%; transition: transform 0.2s linear; }
-.splash-date { margin: 0; font-family: 'Newsreader', Georgia, serif; font-size: clamp(17px, 1.9vw, 24px); letter-spacing: 0.02em;
-  color: var(--indigo-700); white-space: nowrap; animation: splash-fade 0.6s var(--ease-out) 0.6s both; }
+.splash-date { position: relative; margin: 0; font-family: 'Newsreader', Georgia, serif; font-size: clamp(17px, 1.9vw, 24px); letter-spacing: 0.02em;
+  color: var(--indigo-700); white-space: nowrap; }
 .splash-date i { font-style: normal; color: var(--amber-600); margin: 0 0.45em; }
+.splash-ready .splash-rule { animation: splash-draw 0.5s var(--ease-out) both; }
+.splash-ready .splash-logo { animation: splash-open 0.8s var(--ease-out) 0.15s both; }
+.splash-ready .splash-bar { animation: splash-draw 0.6s var(--ease-out) 0.4s both; }
+/* the dates never animate themselves: text that has just finished animating can sit unpainted for a
+   moment on a busy first load (they blanked and came back). A plain white cover wipes off them instead */
+.splash-date::after { content: ""; position: absolute; inset: -4px -6px; background: #fff; transform-origin: 100% 50%; }
+.splash-ready .splash-date::after { animation: splash-wipe 0.75s cubic-bezier(0.65, 0, 0.35, 1) 0.55s both; }
+/* keep these on their own layers for the whole splash: when an entrance animation ends the browser
+   would otherwise drop the layer and repaint, and on a busy first load that repaint can lag, so the
+   line or the dates blank out for a moment and come back */
+.splash-ready .splash-rule, .splash-ready .splash-logo, .splash-ready .splash-bar { will-change: transform, opacity; }
 @media (max-width: 639px) {
   .splash-lockup { flex-direction: column; gap: 22px; }
   .splash-logo { height: auto; width: min(76vw, 320px); max-height: 26vh; }
@@ -1156,17 +1173,19 @@ p, li, dd, summary, figcaption { text-wrap: pretty; }
 }
 @keyframes splash-open { from { transform: translate3d(var(--sx, 0px), var(--sy, 0px), 0); } }
 @keyframes splash-draw { from { transform: scale(0); } }
-@keyframes splash-fade { from { opacity: 0; transform: translate3d(0, 6px, 0); } }
-/* hand-off: the hero waits under the sheet, then plays as it lifts */
+@keyframes splash-wipe { to { transform: scaleX(0); } }
+/* hand-off: the hero waits under the sheet, then zooms and rises as the halves part */
 @media (prefers-reduced-motion: no-preference) {
   .splash-hold #hero > img { animation-play-state: paused; }
   .splash-hold #hero [data-reveal], .splash-hold .facts[data-reveal] { opacity: 0; transform: translate3d(0, 10px, 0); }
+  .splash-out #hero [data-reveal], .splash-out .facts[data-reveal] { transition-delay: calc(var(--d, 0ms) + 260ms); }
 }
 @media (prefers-reduced-motion: reduce) {
-  #splash, #splash * { animation: none !important; }
-  .splash-on #splash { transition: opacity 0.25s linear; }
-  .splash-out #splash { transform: none; opacity: 0; }
-  .splash-out .splash-inner { transform: none; }
+  #splash, #splash *, #splash::before, #splash::after, .splash-date::after { animation: none !important; }
+  .splash-date::after { display: none; }
+  .splash-on #splash { transition: opacity 0.3s linear; }
+  .splash-out #splash { opacity: 0; }
+  .splash-out #splash::before, .splash-out #splash::after { transform: none; box-shadow: none; }
 }
 
 /* -- 22. Footer: sign-off, info row, wordmark ----------------- */
