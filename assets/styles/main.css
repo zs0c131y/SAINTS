@@ -357,14 +357,16 @@ body { background: #fff; color: #1f2937; }
 
 /* Facts strip */
 .facts {
-  display: grid; grid-template-columns: 1fr; background: #fff;
-  border-radius: 12px; overflow: hidden; /* clips the dark countdown cell to the rounded corners */
+  display: grid; grid-template-columns: 1fr;
+  /* clips the cells to the rounded corners. The white is on the cells, not here, so no white
+     shows through the smoothed edge of the dark countdown cell. */
+  border-radius: 12px; overflow: hidden;
   box-shadow: 0 24px 48px -24px rgba(8, 19, 48, 0.35);
   border-top: 3px solid var(--amber-500);
 }
 @media (min-width: 768px)  { .facts { grid-template-columns: repeat(2, 1fr); } }
 @media (min-width: 1100px) { .facts { grid-template-columns: 1fr 1fr 1fr 1.25fr; } }
-.fact { display: flex; align-items: center; gap: 16px; padding: 22px 26px; border-bottom: 1px solid #ece9e0; }
+.fact { display: flex; align-items: center; gap: 16px; padding: 22px 26px; border-bottom: 1px solid #ece9e0; background: #fff; }
 @media (min-width: 1100px) { .fact { border-bottom: 0; border-right: 1px solid #ece9e0; } .fact:last-child { border-right: 0; } }
 .fact > i { font-size: 20px; color: var(--amber-600); width: 24px; text-align: center; }
 .fact-k { font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: #6b7280; font-weight: 600; }
