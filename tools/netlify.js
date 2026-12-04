@@ -18,7 +18,12 @@ fs.cpSync(path.join(root, 'assets'), path.join(dist, 'assets'), {
   filter: (src) => !skip.has(path.basename(src)),
 });
 
+// /track?track=N -> the prerendered track-N.html (see tools/tracks.js); these come before the other rules
+const trackRewrites = fs.readdirSync(root).filter((f) => /^track-[0-9]+\.html$/.test(f))
+  .map((f) => { const n = f.match(/[0-9]+/)[0]; return `/track track=${n} /track-${n}.html 200!`; });
+
 fs.writeFileSync(path.join(dist, '_redirects'), [
+  ...trackRewrites,
   '/index.html / 301!',
   ...['abstract', 'committee', 'publications', 'registration', 'schedule', 'track'].map(page => `/${page}.html /${page} 301!`),
   '',

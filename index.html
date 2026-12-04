@@ -12,8 +12,8 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <!-- page transitions: opt in here, not only in main.css, so Chrome sees it before the first paint of a long page -->
   <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
-  <title>SAINTS 2027 - Discovery to Scalable Solutions</title>
-  <meta name="description" content="International Conference on Scientific Advances in Natural &amp; Technological Sciences, hosted by the School of Sciences at CHRIST (Deemed to be University), Bangalore." />
+  <title>SAINTS 2027 - CHRIST University</title>
+  <meta name="description" content="SAINTS 2027, the International Conference on Scientific Advances in Natural &amp; Technological Sciences: 6&ndash;8 January 2027 at CHRIST University, Bangalore." />
   <meta name="author" content="SAINTS 2027 Organizing Committee" />
   <meta name="robots" content="index, follow" />
   <link rel="canonical" href="https://saints.christuniversity.in/" />
@@ -21,15 +21,15 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="SAINTS 2027" />
   <meta property="og:locale" content="en_IN" />
-  <meta property="og:title" content="SAINTS 2027 - Discovery to Scalable Solutions" />
-  <meta property="og:description" content="International Conference on Scientific Advances in Natural &amp; Technological Sciences, hosted by the School of Sciences at CHRIST (Deemed to be University), Bangalore." />
+  <meta property="og:title" content="SAINTS 2027 - CHRIST University" />
+  <meta property="og:description" content="SAINTS 2027, the International Conference on Scientific Advances in Natural &amp; Technological Sciences: 6&ndash;8 January 2027 at CHRIST University, Bangalore." />
   <meta property="og:image" content="https://saints.christuniversity.in/assets/images/og-image.jpg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="SAINTS 2027 - Discovery to Scalable Solutions" />
+  <meta property="og:image:alt" content="SAINTS 2027, 6&ndash;8 January 2027, CHRIST University, Bangalore" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="SAINTS 2027 - Discovery to Scalable Solutions" />
-  <meta name="twitter:description" content="International Conference on Scientific Advances in Natural &amp; Technological Sciences, hosted by the School of Sciences at CHRIST (Deemed to be University), Bangalore." />
+  <meta name="twitter:title" content="SAINTS 2027 - CHRIST University" />
+  <meta name="twitter:description" content="SAINTS 2027, the International Conference on Scientific Advances in Natural &amp; Technological Sciences: 6&ndash;8 January 2027 at CHRIST University, Bangalore." />
   <meta name="twitter:image" content="https://saints.christuniversity.in/assets/images/og-image.jpg" />
 
   <meta name="theme-color" content="#081330" />
@@ -54,50 +54,132 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   <script type="application/ld+json">
 {
   "@context": "https://schema.org",
-  "@type": "Event",
-  "name": "SAINTS 2027: International Conference on Scientific Advances in Natural & Technological Sciences",
-  "alternateName": "SAINTS 2027",
-  "description": "International Conference on Scientific Advances in Natural & Technological Sciences (theme: Discovery to Scalable Solutions), hosted by the School of Sciences at CHRIST (Deemed to be University), Bangalore.",
-  "startDate": "2027-01-06",
-  "endDate": "2027-01-08",
-  "eventStatus": "https://schema.org/EventScheduled",
-  "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
-  "url": "https://saints.christuniversity.in/",
-  "image": [
-    "https://saints.christuniversity.in/assets/images/og-image.jpg"
-  ],
-  "inLanguage": "en",
-  "location": {
-    "@type": "Place",
-    "name": "CHRIST (Deemed to be University)",
-    "address": {
-      "@type": "PostalAddress",
-      "addressLocality": "Bengaluru",
-      "addressRegion": "Karnataka",
-      "addressCountry": "IN"
+  "@graph": [
+    {
+      "@type": "CollegeOrUniversity",
+      "@id": "https://saints.christuniversity.in/#christ",
+      "name": "CHRIST (Deemed to be University)",
+      "alternateName": "CHRIST University",
+      "url": "https://christuniversity.in/",
+      "sameAs": [
+        "https://www.youtube.com/thechristuniversity",
+        "https://www.facebook.com/www.christuniversity.in/",
+        "https://www.instagram.com/christ_university_bangalore/",
+        "https://www.linkedin.com/school/christ-university-bangalore/",
+        "https://x.com/christbangalore"
+      ]
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://saints.christuniversity.in/#website",
+      "name": "SAINTS 2027",
+      "alternateName": "SAINTS 2027 - CHRIST University",
+      "url": "https://saints.christuniversity.in/",
+      "inLanguage": "en-IN",
+      "publisher": {
+        "@id": "https://saints.christuniversity.in/#christ"
+      },
+      "creator": {
+        "@type": "Person",
+        "name": "Adarsh Gupta",
+        "url": "https://adarshg.dev"
+      }
+    },
+    {
+      "@type": "Event",
+      "@id": "https://saints.christuniversity.in/#event",
+      "name": "SAINTS 2027: International Conference on Scientific Advances in Natural & Technological Sciences",
+      "alternateName": "SAINTS 2027",
+      "description": "International Conference on Scientific Advances in Natural & Technological Sciences (theme: Discovery to Scalable Solutions), hosted by the School of Sciences at CHRIST (Deemed to be University), Bangalore. Four tracks: materials; life sciences and climate; mathematics and statistics; and next-generation computing technologies.",
+      "startDate": "2027-01-06",
+      "endDate": "2027-01-08",
+      "eventStatus": "https://schema.org/EventScheduled",
+      "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
+      "url": "https://saints.christuniversity.in/",
+      "image": [
+        "https://saints.christuniversity.in/assets/images/og-image.jpg"
+      ],
+      "inLanguage": "en",
+      "location": {
+        "@type": "Place",
+        "name": "CHRIST (Deemed to be University)",
+        "address": {
+          "@type": "PostalAddress",
+          "addressLocality": "Bengaluru",
+          "addressRegion": "Karnataka",
+          "addressCountry": "IN"
+        }
+      },
+      "organizer": {
+        "@id": "https://saints.christuniversity.in/#christ"
+      },
+      "offers": [
+        {
+          "@type": "Offer",
+          "name": "UG/PG Students",
+          "price": "2000",
+          "priceCurrency": "INR",
+          "availability": "https://schema.org/InStock",
+          "url": "https://saints.christuniversity.in/registration"
+        },
+        {
+          "@type": "Offer",
+          "name": "Research Scholars",
+          "price": "2500",
+          "priceCurrency": "INR",
+          "availability": "https://schema.org/InStock",
+          "url": "https://saints.christuniversity.in/registration"
+        },
+        {
+          "@type": "Offer",
+          "name": "Faculty/Scientist (India)",
+          "price": "6000",
+          "priceCurrency": "INR",
+          "availability": "https://schema.org/InStock",
+          "url": "https://saints.christuniversity.in/registration"
+        },
+        {
+          "@type": "Offer",
+          "name": "Industry Professionals",
+          "price": "12000",
+          "priceCurrency": "INR",
+          "availability": "https://schema.org/InStock",
+          "url": "https://saints.christuniversity.in/registration"
+        },
+        {
+          "@type": "Offer",
+          "name": "International Students",
+          "price": "75",
+          "priceCurrency": "USD",
+          "availability": "https://schema.org/InStock",
+          "url": "https://saints.christuniversity.in/registration"
+        },
+        {
+          "@type": "Offer",
+          "name": "International Delegates",
+          "price": "250",
+          "priceCurrency": "USD",
+          "availability": "https://schema.org/InStock",
+          "url": "https://saints.christuniversity.in/registration"
+        },
+        {
+          "@type": "Offer",
+          "name": "Accompanying Person",
+          "price": "2500",
+          "priceCurrency": "INR",
+          "availability": "https://schema.org/InStock",
+          "url": "https://saints.christuniversity.in/registration"
+        }
+      ]
     }
-  },
-  "organizer": {
-    "@type": "CollegeOrUniversity",
-    "name": "CHRIST (Deemed to be University)",
-    "url": "https://christuniversity.in/"
-  }
+  ]
 }
   </script>
   <script>try{if(!sessionStorage.getItem('splash')){document.documentElement.classList.add('splash-on');}}catch(e){}</script>
   <link rel="author" href="https://adarshg.dev" />
-  <script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "WebSite",
-  "name": "SAINTS 2027",
-  "url": "https://saints.christuniversity.in/",
-  "creator": { "@type": "Person", "name": "Adarsh Gupta", "url": "https://adarshg.dev" }
-}
-  </script>
 </head>
 
-<body class="font-sans bg-white text-gray-800 antialiased">
+<body data-own-meta class="font-sans bg-white text-gray-800 antialiased">
 <div id="splash" aria-hidden="true">
   <div class="splash-inner">
     <img src="assets/images/logos/christ_main_blue-gold.webp" width="400" height="128" alt="" class="splash-logo" />
@@ -770,7 +852,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
      SCRIPTS
 ════════════════════════════════════════════════════════ -->
 <script defer src="assets/js/main.js?v=cdcbc29e"></script>
-<script defer src="assets/js/backend.js?v=2577b0a2" data-snapshot="assets/js/snapshot.js?v=8292c39a"></script>
+<script defer src="assets/js/backend.js?v=46911535" data-snapshot="assets/js/snapshot.js?v=8292c39a"></script>
 
 </body>
 </html>
