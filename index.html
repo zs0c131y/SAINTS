@@ -117,23 +117,37 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   ]
 }
   </script>
-  <script>try{if(!sessionStorage.getItem('splash')){document.documentElement.classList.add('splash-on');}}catch(e){}</script>
+  <!-- splash only on a real first arrival: not on reload, back/forward, from another page of this site, prerender, a background tab or Data Saver -->
+  <script>try{var n=performance.getEntriesByType('navigation')[0],c=navigator.connection;if(!sessionStorage.getItem('splash')&&(!n||n.type==='navigate')&&document.referrer.indexOf(location.origin)!==0&&!document.prerendering&&document.visibilityState==='visible'&&!(c&&c.saveData))document.documentElement.classList.add('splash-on','splash-hold');sessionStorage.setItem('splash','1')}catch(e){}</script>
   <link rel="author" href="https://adarshg.dev" />
 </head>
 
 <body data-own-meta class="font-sans bg-white text-gray-800 antialiased">
 <div id="splash" aria-hidden="true">
   <div class="splash-inner">
-    <img src="assets/images/logos/christ_main_blue-gold.webp" width="400" height="128" alt="" class="splash-logo" />
-    <span class="splash-rule"></span>
-    <img src="assets/images/logos/saints_main.webp" width="330" height="128" alt="" class="splash-logo" />
+    <div class="splash-lockup">
+      <span class="splash-side splash-a"><img src="assets/images/logos/christ_main_blue-gold.webp" width="400" height="128" alt="" class="splash-logo" fetchpriority="high" /></span>
+      <span class="splash-rule"></span>
+      <span class="splash-side splash-b"><img src="assets/images/logos/saints_main.webp" width="330" height="128" alt="" class="splash-logo" fetchpriority="high" /></span>
+    </div>
+    <span class="splash-bar"><i></i></span>
+    <p class="splash-date">6&ndash;8 January 2027 <i>&middot;</i> Bangalore</p>
   </div>
-  <script>(function(){var d=document,el=d.getElementById('splash'),t0=Date.now(),done=0;
-  function hide(){if(done)return;done=1;el.classList.add('splash-out');try{sessionStorage.setItem('splash','1')}catch(e){}setTimeout(function(){el.remove();d.documentElement.classList.remove('splash-on')},500)}
-  function go(){setTimeout(hide,Math.max(0,900-(Date.now()-t0)))}
-  if(!d.documentElement.classList.contains('splash-on')){el.remove();return}
-  if(d.readyState==='complete')go();else addEventListener('load',go);
-  setTimeout(hide,3000)})();</script>
+  <script>(function(){var d=document,h=d.documentElement,el=d.getElementById('splash'),t0=Date.now(),done=0,p=0;
+  if(!h.classList.contains('splash-on')){el.remove();return}
+  /* the gold line only moves on real milestones; it reaches the end when the hero image is in */
+  function set(v){p=Math.max(p,v);el.style.setProperty('--p',p)}
+  function step(){set(Math.min(p+0.28,0.84))}
+  function kill(){if(el.parentNode)el.remove();h.classList.remove('splash-on','splash-hold','splash-out')}
+  function hide(){if(done)return;done=1;set(1);
+    setTimeout(function(){h.classList.add('splash-out');h.classList.remove('splash-hold');setTimeout(kill,900)},200)}
+  function go(){set(1);setTimeout(hide,Math.max(0,1100-(Date.now()-t0)))}
+  [].forEach.call(el.querySelectorAll('img'),function(i){i.decode?i.decode().then(step,step):step()});
+  if(d.fonts&&d.fonts.ready)d.fonts.ready.then(step);
+  d.addEventListener('DOMContentLoaded',function(){step();var hero=d.querySelector('#hero>img');
+    if(!hero||hero.complete)go();else{hero.addEventListener('load',go);hero.addEventListener('error',go)}});
+  setTimeout(hide,2500);
+  addEventListener('pageshow',function(e){if(e.persisted)kill()})})();</script>
 </div>
 <!-- Google Tag Manager (noscript) -->
 <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-WCSXFZ7L"

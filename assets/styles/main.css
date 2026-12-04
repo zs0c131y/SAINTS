@@ -1120,20 +1120,54 @@ p, li, dd, summary, figcaption { text-wrap: pretty; }
 .pub-card figcaption { padding: 12px 16px; border-top: 1px solid #e5e2d8; font-size: .8125rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--indigo-700); text-align: center; }
 @media (max-width: 639px) { .pub-journals .pub-img { height: 120px; padding: 18px; } }
 
-/* Once-per-session splash (home page only) */
+/* Once-per-session splash (home page only): a title page. The centre rule draws, the two logos
+   open out of it, a gold line fills as the page really loads (hero image), then the sheet lifts
+   like the site's page transition and the hero plays its entrance as it is uncovered. */
 #splash { display: none; }
-.splash-on #splash { display: flex; position: fixed; inset: 0; z-index: 9999; align-items: center; justify-content: center; background: #fff; transition: opacity 0.45s ease, visibility 0.45s; }
-.splash-on #splash.splash-out { opacity: 0; visibility: hidden; }
-.splash-inner { display: flex; align-items: center; gap: clamp(14px, 3vw, 32px); padding: 0 20px; animation: splash-in 0.6s ease both; }
-.splash-logo { height: clamp(44px, 9vw, 84px); width: auto; object-fit: contain; }
-.splash-rule { width: 1px; align-self: stretch; background: linear-gradient(transparent, var(--indigo-600), transparent); opacity: 0.35; }
+.splash-on #splash { display: flex; position: fixed; inset: 0; z-index: 9999; align-items: center; justify-content: center;
+  background: radial-gradient(120% 80% at 50% 42%, #fff 55%, var(--indigo-50)); border-bottom: 3px solid var(--amber-500);
+  box-shadow: 0 24px 60px -20px rgba(8, 19, 48, 0.45); touch-action: none; overscroll-behavior: contain;
+  transition: transform 0.75s cubic-bezier(0.65, 0, 0.15, 1); }
+.splash-out #splash { transform: translate3d(0, calc(-100% - 70px), 0); pointer-events: none; }
+.splash-inner { display: flex; flex-direction: column; align-items: center; gap: clamp(18px, 3.2vh, 28px); padding: 0 24px;
+  transition: transform 0.75s cubic-bezier(0.65, 0, 0.15, 1), opacity 0.35s ease; }
+.splash-out .splash-inner { transform: translate3d(0, 40px, 0); opacity: 0; }   /* drifts against the lift */
+.splash-lockup { display: flex; align-items: center; gap: clamp(14px, 3vw, 32px); }
+.splash-side { display: block; overflow: hidden; }
+.splash-a { --sx: 104%; --sy: 0px; }
+.splash-b { --sx: -104%; --sy: 0px; }
+.splash-logo { display: block; height: clamp(44px, 9vw, 84px); width: auto; object-fit: contain;
+  animation: splash-open 0.8s var(--ease-out) 0.2s both; }
+.splash-rule { width: 1px; align-self: stretch; background: var(--indigo-600); opacity: 0.3;
+  animation: splash-draw 0.5s var(--ease-out) both; }
+.splash-bar { display: block; width: min(60vw, 280px); height: 2px; border-radius: 2px; overflow: hidden;
+  background: rgba(8, 19, 48, 0.08); animation: splash-draw 0.6s var(--ease-out) 0.45s both; }
+.splash-bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--amber-600), var(--amber-400));
+  transform: scaleX(var(--p, 0)); transform-origin: 0 50%; transition: transform 0.45s var(--ease-out); }
+.splash-date { margin: 0; font-family: 'Newsreader', Georgia, serif; font-size: clamp(15px, 1.6vw, 18px); letter-spacing: 0.02em;
+  color: var(--indigo-700); white-space: nowrap; animation: splash-fade 0.6s var(--ease-out) 0.6s both; }
+.splash-date i { font-style: normal; color: var(--amber-600); margin: 0 0.45em; }
 @media (max-width: 639px) {
-  .splash-inner { flex-direction: column; gap: 22px; padding: 0 24px; }
-  .splash-logo { height: auto; width: min(68vw, 280px); max-height: 30vh; }
-  .splash-rule { width: 56px; height: 1px; align-self: center; background: linear-gradient(90deg, transparent, var(--indigo-600), transparent); }
+  .splash-lockup { flex-direction: column; gap: 18px; }
+  .splash-logo { height: auto; width: min(64vw, 260px); max-height: 24vh; }
+  .splash-rule { width: 56px; height: 1px; align-self: center; }
+  .splash-a { --sx: 0px; --sy: 104%; }
+  .splash-b { --sx: 0px; --sy: -104%; }
 }
-@keyframes splash-in { from { opacity: 0; transform: translateY(8px) scale(0.98); } to { opacity: 1; transform: none; } }
-@media (prefers-reduced-motion: reduce) { .splash-inner { animation: none; } .splash-on #splash { transition: none; } }
+@keyframes splash-open { from { transform: translate3d(var(--sx, 0px), var(--sy, 0px), 0); } }
+@keyframes splash-draw { from { transform: scale(0); } }
+@keyframes splash-fade { from { opacity: 0; transform: translate3d(0, 6px, 0); } }
+/* hand-off: the hero waits under the sheet, then plays as it lifts */
+@media (prefers-reduced-motion: no-preference) {
+  .splash-hold #hero > img { animation-play-state: paused; }
+  .splash-hold #hero [data-reveal], .splash-hold .facts[data-reveal] { opacity: 0; transform: translate3d(0, 10px, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  #splash, #splash * { animation: none !important; }
+  .splash-on #splash { transition: opacity 0.25s linear; }
+  .splash-out #splash { transform: none; opacity: 0; }
+  .splash-out .splash-inner { transform: none; }
+}
 
 /* -- 22. Footer: sign-off, info row, wordmark ----------------- */
 .site-footer {
