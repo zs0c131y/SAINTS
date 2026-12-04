@@ -267,3 +267,20 @@ document.addEventListener('DOMContentLoaded', () => {
     animate(h0, COLLAPSED, m0, -18, endTop, startTop);
   });
 })();
+
+/* Footer "Report a site issue": the email opens with the page address and browser filled in */
+(function () {
+  document.querySelectorAll('a[data-report]').forEach(function (a) {
+    a.addEventListener('click', function () {
+      var body = [
+        'Page: ' + location.href,
+        'Screen: ' + window.innerWidth + ' x ' + window.innerHeight,
+        'Browser: ' + navigator.userAgent,
+        '',
+        'What went wrong (and what you expected):',
+        '', ''
+      ].join(String.fromCharCode(10));
+      a.href = a.href.split('&body=')[0] + '&body=' + encodeURIComponent(body);
+    });
+  });
+})();
