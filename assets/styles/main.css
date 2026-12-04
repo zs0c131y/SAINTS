@@ -1129,27 +1129,27 @@ p, li, dd, summary, figcaption { text-wrap: pretty; }
   box-shadow: 0 24px 60px -20px rgba(8, 19, 48, 0.45); touch-action: none; overscroll-behavior: contain;
   transition: transform 0.75s cubic-bezier(0.65, 0, 0.15, 1); }
 .splash-out #splash { transform: translate3d(0, calc(-100% - 70px), 0); pointer-events: none; }
-.splash-inner { display: flex; flex-direction: column; align-items: center; gap: clamp(18px, 3.2vh, 28px); padding: 0 24px;
+.splash-inner { display: flex; flex-direction: column; align-items: center; gap: clamp(22px, 4vh, 40px); padding: 0 24px;
   transition: transform 0.75s cubic-bezier(0.65, 0, 0.15, 1), opacity 0.35s ease; }
 .splash-out .splash-inner { transform: translate3d(0, 40px, 0); opacity: 0; }   /* drifts against the lift */
-.splash-lockup { display: flex; align-items: center; gap: clamp(14px, 3vw, 32px); }
+.splash-lockup { display: flex; align-items: center; gap: clamp(18px, 3.6vw, 52px); }
 .splash-side { display: block; overflow: hidden; }
 .splash-a { --sx: 104%; --sy: 0px; }
 .splash-b { --sx: -104%; --sy: 0px; }
-.splash-logo { display: block; height: clamp(44px, 9vw, 84px); width: auto; object-fit: contain;
+.splash-logo { display: block; height: clamp(56px, 10vw, 124px); width: auto; object-fit: contain;
   animation: splash-open 0.8s var(--ease-out) 0.2s both; }
 .splash-rule { width: 1px; align-self: stretch; background: var(--indigo-600); opacity: 0.3;
   animation: splash-draw 0.5s var(--ease-out) both; }
-.splash-bar { display: block; width: min(60vw, 280px); height: 2px; border-radius: 2px; overflow: hidden;
+.splash-bar { display: block; width: min(70vw, 420px); height: 2px; border-radius: 2px; overflow: hidden;
   background: rgba(8, 19, 48, 0.08); animation: splash-draw 0.6s var(--ease-out) 0.45s both; }
 .splash-bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--amber-600), var(--amber-400));
   transform: scaleX(var(--p, 0)); transform-origin: 0 50%; transition: transform 0.45s var(--ease-out); }
-.splash-date { margin: 0; font-family: 'Newsreader', Georgia, serif; font-size: clamp(15px, 1.6vw, 18px); letter-spacing: 0.02em;
+.splash-date { margin: 0; font-family: 'Newsreader', Georgia, serif; font-size: clamp(17px, 1.9vw, 24px); letter-spacing: 0.02em;
   color: var(--indigo-700); white-space: nowrap; animation: splash-fade 0.6s var(--ease-out) 0.6s both; }
 .splash-date i { font-style: normal; color: var(--amber-600); margin: 0 0.45em; }
 @media (max-width: 639px) {
-  .splash-lockup { flex-direction: column; gap: 18px; }
-  .splash-logo { height: auto; width: min(64vw, 260px); max-height: 24vh; }
+  .splash-lockup { flex-direction: column; gap: 22px; }
+  .splash-logo { height: auto; width: min(76vw, 320px); max-height: 26vh; }
   .splash-rule { width: 56px; height: 1px; align-self: center; }
   .splash-a { --sx: 0px; --sy: 104%; }
   .splash-b { --sx: 0px; --sy: -104%; }
