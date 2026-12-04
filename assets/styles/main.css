@@ -1097,6 +1097,9 @@ p, li, dd, summary, figcaption { text-wrap: pretty; }
 .pub-books .pub-card { background: #fff; }
 .pub-books .pub-img { height: 170px; background: #fff; padding: 28px; }
 .pub-books .pub-img img { max-height: 100%; }
+/* four industry logos: 2 x 2, or one row on wide screens, never 3 + 1 */
+@media (min-width: 560px) { .pub-industry { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1024px) { .pub-industry { grid-template-columns: repeat(4, 1fr); } }
 @property --pub-fade { syntax: '<percentage>'; inherits: false; initial-value: 100%; }
 .pub-academic.is-anim, .pub-more { overflow-anchor: none; }
 .pub-academic.is-anim { overflow: hidden; --pub-fade: 100%; -webkit-mask-image: linear-gradient(#000 var(--pub-fade), transparent); mask-image: linear-gradient(#000 var(--pub-fade), transparent); transition: max-height .6s var(--ease-out), --pub-fade .6s var(--ease-out); }
