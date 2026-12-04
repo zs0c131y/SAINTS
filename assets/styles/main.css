@@ -1121,7 +1121,7 @@ p, li, dd, summary, figcaption { text-wrap: pretty; }
 @media (max-width: 639px) { .pub-journals .pub-img { height: 120px; padding: 18px; } }
 
 /* Once-per-session splash (home page only): a title page. The centre rule draws, the two logos
-   open out of it, a gold line fills as the page really loads (hero image), then the sheet lifts
+   open out of it, a gold line fills over the hold, never ahead of the real load (hero image), then the sheet lifts
    like the site's page transition and the hero plays its entrance as it is uncovered. */
 #splash { display: none; }
 .splash-on #splash { display: flex; position: fixed; inset: 0; z-index: 9999; align-items: center; justify-content: center;
@@ -1143,7 +1143,7 @@ p, li, dd, summary, figcaption { text-wrap: pretty; }
 .splash-bar { display: block; width: min(70vw, 420px); height: 2px; border-radius: 2px; overflow: hidden;
   background: rgba(8, 19, 48, 0.08); animation: splash-draw 0.6s var(--ease-out) 0.45s both; }
 .splash-bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--amber-600), var(--amber-400));
-  transform: scaleX(var(--p, 0)); transform-origin: 0 50%; transition: transform 0.45s var(--ease-out); }
+  transform: scaleX(var(--p, 0)); transform-origin: 0 50%; transition: transform 0.2s linear; }
 .splash-date { margin: 0; font-family: 'Newsreader', Georgia, serif; font-size: clamp(17px, 1.9vw, 24px); letter-spacing: 0.02em;
   color: var(--indigo-700); white-space: nowrap; animation: splash-fade 0.6s var(--ease-out) 0.6s both; }
 .splash-date i { font-style: normal; color: var(--amber-600); margin: 0 0.45em; }
