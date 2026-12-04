@@ -358,6 +358,7 @@ body { background: #fff; color: #1f2937; }
 /* Facts strip */
 .facts {
   display: grid; grid-template-columns: 1fr; background: #fff;
+  border-radius: 12px; overflow: hidden; /* clips the dark countdown cell to the rounded corners */
   box-shadow: 0 24px 48px -24px rgba(8, 19, 48, 0.35);
   border-top: 3px solid var(--amber-500);
 }
