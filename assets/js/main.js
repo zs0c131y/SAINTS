@@ -3,6 +3,11 @@
    File: assets/js/main.js
    ============================================================ */
 
+/* Motion is opt-in for the extra effects in main.css ("Motion layer"): they only hide or move
+   things once this class is on, so reduced-motion visitors and no-JS visitors see static content. */
+const MOTION = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+if (MOTION) document.documentElement.classList.add('js-motion');
+
 document.addEventListener('DOMContentLoaded', () => {
 
   if (location.pathname === '/') {
@@ -177,7 +182,17 @@ document.addEventListener('DOMContentLoaded', () => {
   document.querySelectorAll('.section .eyebrow, .section .h2, .section h2').forEach(h => {
     if (!h.closest('[data-reveal]')) h.setAttribute('data-reveal', '');
   });
-  const revealEls = document.querySelectorAll('[data-reveal]');
+  // Lists inside a revealed block come in item by item.
+  document.querySelectorAll('.why-stats, .why-awards, .pub-grid, .check-list, .key-dates dl').forEach(list => {
+    if (!list.closest('[data-reveal]') || list.hasAttribute('data-stagger')) return;
+    list.setAttribute('data-stagger', '');
+    Array.from(list.children).forEach((c, i) => c.style.setProperty('--i', i));
+  });
+  // Mobile menu links slide in one after another.
+  document.querySelectorAll('.mobile-menu-inner > ul, .mobile-submenu > ul').forEach(ul => {
+    Array.from(ul.children).forEach((li, i) => li.style.setProperty('--i', i));
+  });
+  const revealEls = document.querySelectorAll('[data-reveal], [data-stagger]');
   if ('IntersectionObserver' in window) {
     const ro = new IntersectionObserver((entries) => {
       entries.forEach(e => {
@@ -198,12 +213,75 @@ document.addEventListener('DOMContentLoaded', () => {
     const tick = () => {
       const diff = Math.max(0, new Date(cd.dataset.target || FALLBACK).getTime() - Date.now());
       const v = { d: Math.floor(diff / 864e5), h: Math.floor(diff / 36e5) % 24, m: Math.floor(diff / 6e4) % 60, s: Math.floor(diff / 1e3) % 60 };
-      parts.forEach(([k, n]) => { if (n) n.textContent = pad(v[k]); });
+      parts.forEach(([k, n]) => {
+        if (!n) return;
+        const next = pad(v[k]);
+        if (n.textContent === next) return;
+        const first = !n.dataset.ticked;
+        n.textContent = next; n.dataset.ticked = '1';
+        if (MOTION && !first && n.animate && !document.hidden) {
+          n.animate([{ opacity: 0, transform: 'translateY(-40%)' }, { opacity: 1, transform: 'none' }],
+                    { duration: 420, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
+        }
+      });
       if (!diff && cd.hasAttribute('data-countdown')) cd.setAttribute('data-done', '');
     };
     tick();
     setInterval(tick, 1000);
   });
+
+
+  /* ── 9. Figures count up the first time they come into view ──
+     Reads the number at that moment (backend.js may have replaced it from the sheet). If
+     something else writes the element while counting, it stops and leaves that value. */
+  const figs = document.querySelectorAll('.why-fig');
+  if (MOTION && figs.length && 'IntersectionObserver' in window) {
+    const countUp = (el) => {
+      const m = /^(\d+)(.*)$/.exec(el.textContent.trim());
+      if (!m) return;
+      const target = Number(m[1]), suffix = m[2];
+      if (target < 2) return;
+      let last = '0' + suffix, t0 = null;
+      el.textContent = last;
+      requestAnimationFrame(function step(ts) {
+        if (el.textContent !== last) return;            // someone else updated it
+        if (t0 === null) t0 = ts;
+        const p = Math.min((ts - t0) / 1400, 1);
+        const e = p === 1 ? 1 : 1 - Math.pow(2, -10 * p);
+        last = Math.round(target * e) + suffix;
+        el.textContent = last;
+        if (p < 1) requestAnimationFrame(step);
+      });
+    };
+    const fo = new IntersectionObserver((entries) => entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      fo.unobserve(e.target);
+      setTimeout(() => countUp(e.target), 200);          // let the block start fading in first
+    }), { threshold: 0.6 });
+    figs.forEach(f => fo.observe(f));
+  }
+
+
+  /* ── 10. Card spotlight: a soft glow tracks the pointer ───
+     One delegated listener, batched to a frame; mouse/trackpad only. */
+  if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    const SPOT = '.why-item, .award, .fee, .day, .edition, .step, .speaker, .track, .pub-card, .msg, .faq';
+    root.classList.add('js-spot');
+    let spotEv = null, spotQueued = false;
+    document.addEventListener('pointermove', (ev) => {
+      spotEv = ev;
+      if (spotQueued) return;
+      spotQueued = true;
+      requestAnimationFrame(() => {
+        spotQueued = false;
+        const card = spotEv.target.closest && spotEv.target.closest(SPOT);
+        if (!card) return;
+        const r = card.getBoundingClientRect();
+        card.style.setProperty('--mx', (spotEv.clientX - r.left) + 'px');
+        card.style.setProperty('--my', (spotEv.clientY - r.top) + 'px');
+      });
+    }, { passive: true });
+  }
 
 });
 
