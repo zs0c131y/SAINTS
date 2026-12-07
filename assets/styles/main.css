@@ -1442,3 +1442,118 @@ body:has(#main-header:not(.is-collapsed)) .sch-bar { top: calc(var(--collapse-y)
   .sch-day { padding: 8px 10px; }
   .sch-item.is-now .sch-time time::after { display: inline; margin: 0 0 0 8px; }
 }
+
+
+/* ── Motion layer ───────────────────────────────────────────
+   Extra polish on top of the reveals above. Everything that hides content waits for
+   html.js-motion (added by main.js only when motion is allowed), so without JS or with
+   reduced motion nothing is ever left invisible. Transform work uses the individual
+   `translate` / `scale` properties where an element already animates `transform`, so
+   the two compose instead of fighting.                                              */
+
+/* Spotlight: a soft gold glow follows the pointer across cards (position set by main.js).
+   --spot is registered so the glow can fade instead of snapping. */
+@property --spot { syntax: '<number>'; inherits: false; initial-value: 0; }
+.js-spot :is(.why-item, .award, .fee, .day, .edition, .step, .speaker, .track, .pub-card, .msg, .faq) {
+  background-image: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), rgba(196, 154, 44, calc(0.11 * var(--spot))), transparent 70%);
+}
+.js-spot :is(.why-item, .award, .fee, .day, .edition, .step, .speaker, .track, .pub-card, .msg, .faq):hover { --spot: 1; }
+/* keep each card's own transitions alongside the glow */
+.js-spot :is(.why-item, .track)                { transition: background-color 0.3s ease, --spot 0.35s ease; }
+.js-spot :is(.award, .edition)                 { transition: transform 0.35s var(--ease-out), box-shadow 0.35s, --spot 0.35s ease; }
+.js-spot .fee                                  { transition: border-color 0.25s, transform 0.35s var(--ease-out), --spot 0.35s ease; }
+.js-spot .day                                  { transition: border-color 0.25s, transform 0.35s var(--ease-out), box-shadow 0.35s, --spot 0.35s ease; }
+.js-spot .pub-card                             { transition: transform .35s var(--ease-out), box-shadow .35s, border-color .25s, --spot 0.35s ease; }
+.js-spot :is(.step, .speaker, .msg, .faq)      { transition: border-color 0.25s, transform 0.35s var(--ease-out), box-shadow 0.35s, --spot 0.35s ease; }
+
+/* Hover lift for cards that only changed colour before */
+.speaker, .step { transition: border-color 0.25s, transform 0.35s var(--ease-out), box-shadow 0.35s; }
+.speaker:hover, .step:hover { transform: translateY(-3px); box-shadow: 0 16px 32px -22px rgba(8, 19, 48, 0.4); }
+.step:hover { border-color: var(--indigo-700); }
+.speaker-photo img, .cm-member img, .msg-by img { transition: transform 0.6s var(--ease-out); }
+.speaker:hover .speaker-photo img { transform: scale(1.06); }
+.step-n { transition: background-color 0.25s, color 0.25s, transform 0.4s var(--ease-out); }
+.step:hover .step-n { background: var(--amber-400); color: var(--indigo-950); transform: rotate(-8deg) scale(1.06); }
+.faq { transition: border-color 0.25s; }
+.faq:hover { border-color: #c9d5ea; }
+.topic { transition: background-color 0.3s; }
+.topic-n { display: inline-block; transition: transform 0.4s var(--ease-out); }
+.topic:hover { background: #fbfaf6; }
+.topic:hover .topic-n { transform: translateX(4px); }
+
+/* Buttons and pill controls give a little under the finger */
+.btn-lg:active, .btn-navy:active, .pub-more:active, .sch-day:active, .sch-track:active, .hamburger:active { transform: scale(0.97); }
+.sch-day, .sch-track, .hamburger { transition-property: background-color, color, border-color, box-shadow, transform; transition-duration: 0.2s; }
+
+/* FAQ answers glide open where the browser can animate to height:auto; elsewhere they still fade in */
+@supports (interpolate-size: allow-keywords) {
+  .faq { interpolate-size: allow-keywords; }
+  .faq::details-content { block-size: 0; overflow: hidden;
+    transition: block-size 0.45s var(--ease-out), content-visibility 0.45s allow-discrete; }
+  .faq[open]::details-content { block-size: auto; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .faq[open] .faq-a { animation: motion-rise 0.5s var(--ease-out) both; }
+
+  /* Headings sharpen out of a slight blur as they rise */
+  .js-motion :is(h2, .h2)[data-reveal] { filter: blur(6px);
+    transition: opacity 0.6s ease var(--d, 0ms), transform 0.7s var(--ease-out) var(--d, 0ms), filter 0.7s ease var(--d, 0ms); }
+  .js-motion :is(h2, .h2)[data-reveal].is-in { filter: none; }
+
+  /* The gold rule before each eyebrow draws itself in */
+  .js-motion :is(.eyebrow[data-reveal], [data-reveal] .eyebrow)::before {
+    transform: scaleX(0); transform-origin: 0 50%; transition: transform 0.9s var(--ease-out) calc(var(--d, 0ms) + 180ms); }
+  .js-motion :is(.eyebrow.is-in, .is-in .eyebrow)::before { transform: none; }
+  #page-hero .eyebrow::before { animation: motion-draw 0.9s var(--ease-out) 0.45s both; transform-origin: 0 50%; }
+
+  /* Lists inside a revealed block arrive one after another (main.js tags them data-stagger) */
+  .js-motion [data-stagger] > * { opacity: 0; translate: 0 14px;
+    transition: opacity 0.5s ease, translate 0.65s var(--ease-out);
+    transition-delay: calc(min(var(--i, 0), 10) * 55ms + 120ms); }
+  .js-motion [data-stagger].is-in > * { opacity: 1; translate: none; }
+
+  /* Photos settle from a slight zoom as their card reveals */
+  .js-motion :is([data-reveal] :is(.gal, .place), :is(.gal, .place)[data-reveal]) img { scale: 1.14;
+    transition: transform 0.6s var(--ease-out), scale 1.4s var(--ease-out) var(--d, 0ms); }
+  .js-motion :is(.is-in :is(.gal, .place), :is(.gal, .place).is-in) img { scale: 1; }
+
+  /* Desktop dropdown: items follow the panel down */
+  .dropdown-menu li { opacity: 0; translate: 0 6px; transition: opacity 0.2s ease, translate 0.3s var(--ease-out); }
+  .nav-item:is(:hover, :focus-within):not(.is-closed) .dropdown-menu li { opacity: 1; translate: none; }
+  .nav-item:is(:hover, :focus-within) .dropdown-menu li:nth-child(2) { transition-delay: 30ms; }
+  .nav-item:is(:hover, :focus-within) .dropdown-menu li:nth-child(3) { transition-delay: 60ms; }
+  .nav-item:is(:hover, :focus-within) .dropdown-menu li:nth-child(4) { transition-delay: 90ms; }
+  .nav-item:is(:hover, :focus-within) .dropdown-menu li:nth-child(n+5) { transition-delay: 120ms; }
+
+  /* Mobile menu: links slide in a beat after the panel opens */
+  .mobile-menu-inner > ul > li { opacity: 0; translate: -10px 0; transition: opacity 0.2s ease, translate 0.3s var(--ease-out); }
+  #mobile-menu.open .mobile-menu-inner > ul > li { opacity: 1; translate: none; transition-duration: 0.35s, 0.45s;
+    transition-delay: calc(min(var(--i, 0), 8) * 35ms + 80ms); }
+  .mobile-submenu li { opacity: 0; translate: 0 -4px; transition: opacity 0.2s ease, translate 0.3s var(--ease-out); }
+  .mobile-submenu.open li { opacity: 1; translate: none; transition-delay: calc(min(var(--i, 0), 6) * 30ms + 60ms); }
+
+  /* Schedule: the new panel slides in from the side of the day/track you moved to */
+  .js-sch [data-sch-dir="next"] .sch-panel.is-on { animation-name: sch-in-next; }
+  .js-sch [data-sch-dir="prev"] .sch-panel.is-on { animation-name: sch-in-prev; }
+  .js-sch .sch-panel.is-on .sch-list > li { animation: motion-rise 0.5s var(--ease-out) both; animation-delay: calc(min(var(--i, 0), 10) * 35ms + 60ms); }
+
+  /* Scroll-linked depth where the browser supports it: the hero photo drifts slower than the
+     page and the hero copy eases back as it leaves. Others keep the static hero. */
+  @supports (animation-timeline: scroll()) {
+    #hero > img, #page-hero > img {
+      animation: hero-zoom 1.8s var(--ease-out) both, motion-drift linear both;
+      animation-timeline: auto, scroll(root);
+      animation-range: normal, 0 100vh;
+    }
+    #hero > .container, #page-hero > .container {
+      animation: motion-leave linear both; animation-timeline: scroll(root); animation-range: 0 85vh;
+    }
+  }
+}
+@keyframes motion-rise  { from { opacity: 0; translate: 0 10px; } }
+@keyframes motion-draw  { from { transform: scaleX(0); } }
+@keyframes motion-drift { to { translate: 0 22vh; } }
+@keyframes motion-leave { to { opacity: 0.35; translate: 0 -5vh; } }
+@keyframes sch-in-next  { from { opacity: 0; transform: translate3d(28px, 0, 0); } }
+@keyframes sch-in-prev  { from { opacity: 0; transform: translate3d(-28px, 0, 0); } }

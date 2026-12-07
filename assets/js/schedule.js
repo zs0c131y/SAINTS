@@ -39,6 +39,7 @@
   const params = new URLSearchParams(location.search);
   const state = { day: params.get('day'), track: params.get('track') };
   let firstShow = true;
+  let shownAt = -1;
 
   const $$ = sel => Array.from(mount.querySelectorAll(sel));
   const days = () => $$('[data-sch-day]').map(b => b.dataset.schDay);
@@ -58,9 +59,15 @@
     const ds = days(), ts = tracks();
     if (!ds.includes(state.day)) state.day = firstShow ? today() : ds[0];
     if (!ts.includes(state.track)) state.track = ts[0];
+    // Slide the new panel in from the side the reader moved towards (day first, then track).
+    const order = ds.indexOf(state.day) * ts.length + ts.indexOf(state.track);
+    if (!firstShow && shownAt !== order) mount.setAttribute('data-sch-dir', order > shownAt ? 'next' : 'prev');
+    shownAt = order;
     firstShow = false;
 
     $$('.sch-panel').forEach(p => p.classList.toggle('is-on', p.dataset.schPanel === state.day + '-' + state.track));
+    const onPanel = mount.querySelector('.sch-panel.is-on');
+    if (onPanel) onPanel.querySelectorAll('.sch-list > li').forEach((li, i) => li.style.setProperty('--i', i));
     $$('[data-sch-day]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.schDay === state.day)));
     $$('[data-sch-track]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.schTrack === state.track)));
 
