@@ -1,298 +1,388 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Delegate links | SAINTS 2027</title>
-  <meta name="description" content="SAINTS 2027 at a glance: the conference schedule, the abstract book and the campus map." />
-  <!-- QR landing page: reached from printed material, not meant to rank in search -->
-  <meta name="robots" content="noindex, follow" />
-  <meta name="theme-color" content="#081330" />
-  <link rel="canonical" href="https://saints.christuniversity.in/links" />
-  <link rel="icon" type="image/png" sizes="32x32" href="https://res.cloudinary.com/dchqvsa57/image/upload/v1780542921/favicon-32x32_qu1mkw.png" />
-  <link rel="preload" href="assets/fonts/inter-latin-1.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="preload" href="assets/fonts/newsreader-latin-3.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="assets/styles/fonts.css?v=b53c81d4" />
-  <!-- Google Tag Manager -->
+<!-- Google Tag Manager -->
 <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
 new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
 j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
 })(window,document,'script','dataLayer','GTM-WCSXFZ7L');</script>
 <!-- End Google Tag Manager -->
-  <style>
-    :root {
-      color-scheme: light;
-      --navy: #081330;
-      --navy-2: #122650;
-      --ink: #0c1c3d;
-      --muted: #484e5d;
-      --paper: #f8f6f0;
-      --card: #ffffff;
-      --line: #ded9cb;
-      --gold: #d9b44a;
-      --gold-deep: #a67f1d;
-      --serif: Newsreader, Georgia, serif;
-      font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      color: var(--ink);
-      background: var(--paper);
-    }
-    *, *::before, *::after { box-sizing: border-box; }
-    html { -webkit-text-size-adjust: 100%; }
-    body { margin: 0; min-height: 100svh; display: flex; flex-direction: column; }
-    a { color: inherit; }
-    .frame { width: min(100% - 2.5rem, 34rem); margin-inline: auto; }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- page transitions: opt in here, not only in main.css, so Chrome sees it before the first paint of a long page -->
+  <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+  <title>Delegate links | SAINTS 2027</title>
+  <meta name="description" content="SAINTS 2027 delegate links: the conference schedule, the abstract book and the campus map, in one place." />
+  <meta name="author" content="SAINTS 2027 Organizing Committee" />
+  <meta name="robots" content="noindex, follow" />
+  <link rel="canonical" href="https://saints.christuniversity.in/links" />
+  <meta property="og:url" content="https://saints.christuniversity.in/links" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="SAINTS 2027" />
+  <meta property="og:locale" content="en_IN" />
+  <meta property="og:title" content="Delegate links | SAINTS 2027" />
+  <meta property="og:description" content="SAINTS 2027 delegate links: the conference schedule, the abstract book and the campus map, in one place." />
+  <meta property="og:image" content="https://saints.christuniversity.in/assets/images/og-image.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="SAINTS 2027 - Discovery to Scalable Solutions" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Delegate links | SAINTS 2027" />
+  <meta name="twitter:description" content="SAINTS 2027 delegate links: the conference schedule, the abstract book and the campus map, in one place." />
+  <meta name="twitter:image" content="https://saints.christuniversity.in/assets/images/og-image.jpg" />
 
-    /* ── hero band ── */
-    .hero {
-      position: relative;
-      overflow: hidden;
-      padding: 0 0 4.75rem;
-      background:
-        radial-gradient(120% 80% at 100% 0%, rgb(58 95 163 / 45%) 0%, transparent 60%),
-        linear-gradient(180deg, var(--navy) 0%, var(--navy-2) 100%);
-      color: #fff;
-    }
-    .hero::after {
-      /* thin gold rule echoing the 404 page frame */
-      content: "";
-      position: absolute;
-      left: 0; right: 0; bottom: 0;
-      height: 3px;
-      background: linear-gradient(90deg, transparent, var(--gold) 20%, var(--gold) 80%, transparent);
-      opacity: 0.85;
-    }
-    .masthead { padding-top: env(safe-area-inset-top); background: var(--paper); border-bottom: 1px solid var(--line); }
-    .brands { display: flex; align-items: center; gap: 0.9rem; min-height: 3.75rem; }
-    .brands a { display: block; line-height: 0; }
-    .brands img { display: block; height: 2.25rem; width: auto; }
-    .brands a + a { padding-left: 0.9rem; border-left: 1px solid var(--line); }
-    .eyebrow {
-      margin: 0 0 0.6rem;
-      padding-top: 2rem;
-      color: var(--gold);
-      font-size: 0.75rem;
-      font-weight: 700;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-    }
-    h1 {
-      margin: 0;
-      font: 700 clamp(2.4rem, 10vw, 3.25rem)/1 var(--serif);
-      letter-spacing: -0.035em;
-    }
-    .meta {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.35rem 1.1rem;
-      margin: 0.9rem 0 0;
-      padding: 0;
-      list-style: none;
-      color: rgb(255 255 255 / 78%);
-      font-size: 0.9rem;
-    }
-    .meta li { display: inline-flex; align-items: center; gap: 0.4rem; }
-    .meta svg { width: 1rem; height: 1rem; color: var(--gold); flex: none; }
+  <meta name="theme-color" content="#081330" />
+  <link rel="apple-touch-icon" href="https://res.cloudinary.com/dchqvsa57/image/upload/v1780542921/apple-touch-icon_h6gowb.png" />
 
-    /* ── link cards ── */
-    main { flex: 1; }
-    .links {
-      display: grid;
-      gap: 0.85rem;
-      margin: -3.25rem auto 0;
-      padding: 0;
-      list-style: none;
-      position: relative;
-      z-index: 1;
-    }
-    .card {
-      display: grid;
-      grid-template-columns: auto 1fr auto;
-      align-items: center;
-      gap: 1rem;
-      min-height: 5.5rem;
-      padding: 1rem 1.1rem;
-      border: 1px solid var(--line);
-      border-radius: 0.85rem;
-      background: var(--card);
-      box-shadow: 0 1px 2px rgb(8 19 48 / 6%), 0 8px 24px -12px rgb(8 19 48 / 22%);
-      text-decoration: none;
-      -webkit-tap-highlight-color: transparent;
-      transition: transform 160ms ease, box-shadow 160ms ease, border-color 160ms ease;
-    }
-    .card:hover { border-color: #c9c1aa; box-shadow: 0 1px 2px rgb(8 19 48 / 6%), 0 14px 30px -14px rgb(8 19 48 / 32%); transform: translateY(-1px); }
-    .card:active { transform: scale(0.985); }
-    .card:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
-    .icon {
-      display: grid;
-      place-items: center;
-      width: 3.1rem;
-      height: 3.1rem;
-      border-radius: 0.65rem;
-      background: var(--navy);
-      color: var(--gold);
-    }
-    .icon svg { width: 1.45rem; height: 1.45rem; }
-    .label { display: block; font: 700 1.3rem/1.15 var(--serif); letter-spacing: -0.01em; }
-    .hint { display: block; margin-top: 0.25rem; color: var(--muted); font-size: 0.85rem; line-height: 1.4; }
-    .go { width: 1.25rem; height: 1.25rem; color: var(--gold-deep); transition: transform 160ms ease; }
-    .card:hover .go { transform: translateX(3px); }
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" sizes="32x32" href="https://res.cloudinary.com/dchqvsa57/image/upload/v1780542921/favicon-32x32_qu1mkw.png" />
 
-    .home {
-      display: block;
-      width: fit-content;
-      margin: 1.6rem auto 0;
-      padding: 0.6rem 0.4rem;
-      color: var(--muted);
-      font-size: 0.875rem;
-      font-weight: 600;
-      text-underline-offset: 0.22em;
-    }
+  <!-- Fonts: self-hosted -->
+  <link rel="preload" href="assets/fonts/inter-latin-1.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="assets/fonts/newsreader-latin-3.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="assets/styles/fonts.css?v=b53c81d4" />
 
-    footer {
-      margin-top: 2.25rem;
-      padding: 1.1rem 0 max(1.4rem, env(safe-area-inset-bottom));
-      border-top: 1px solid var(--line);
-      color: var(--muted);
-      font-size: 0.8125rem;
-      line-height: 1.6;
-      text-align: center;
-    }
-    footer p { margin: 0; }
-    footer a { font-weight: 600; text-underline-offset: 0.18em; }
+  <!-- Icons: small CSS-mask subset of Font Awesome (no webfont download) -->
+  <link rel="stylesheet" href="assets/styles/fa-subset.css?v=b8ed38c6" />
 
-    /* ── tablet: wider frame, three cards side by side, stacked inside ── */
-    @media (min-width: 720px) {
-      .frame { width: min(100% - 4rem, 60rem); }
-      .brands { min-height: 4.5rem; gap: 1.2rem; }
-      .brands img { height: 2.6rem; }
-      .brands a + a { padding-left: 1.2rem; }
-      .hero { padding-bottom: 6.5rem; }
-      .eyebrow { padding-top: 3.25rem; font-size: 0.8125rem; }
-      h1 { font-size: clamp(3.5rem, 7vw, 4.75rem); }
-      .meta { margin-top: 1.2rem; font-size: 1rem; gap: 0.5rem 1.6rem; }
-      .links { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.1rem; margin-top: -4rem; }
-      .card {
-        grid-template-columns: 1fr auto;
-        grid-template-rows: auto 1fr;
-        align-items: start;
-        gap: 1.4rem 0.75rem;
-        height: 100%;
-        padding: 1.4rem 1.4rem 1.5rem;
-      }
-      .card > span:nth-child(2) { grid-column: 1 / -1; }
-      .card .go { grid-row: 1; grid-column: 2; align-self: center; }
-      .label { font-size: 1.5rem; }
-      .hint { margin-top: 0.4rem; font-size: 0.9rem; }
-      .home { margin-top: 2.25rem; }
-      footer { margin-top: 3.5rem; }
-    }
+  <!-- Project Stylesheet -->
+  <link rel="stylesheet" href="assets/styles/main.min.css?v=d96a5da9" />
 
-    /* ── laptop and up: more breathing room ── */
-    @media (min-width: 1100px) {
-      .frame { width: min(100% - 6rem, 68rem); }
-      .brands { min-height: 5rem; }
-      .brands img { height: 3rem; }
-      .hero { padding-bottom: 7.5rem; }
-      .eyebrow { padding-top: 4.5rem; }
-      h1 { font-size: 5.25rem; }
-      .links { gap: 1.5rem; margin-top: -4.5rem; }
-      .card { padding: 1.75rem 1.75rem 2rem; gap: 1.75rem 0.75rem; }
-      .icon { width: 3.5rem; height: 3.5rem; }
-      .icon svg { width: 1.6rem; height: 1.6rem; }
-      .label { font-size: 1.7rem; }
-      .hint { font-size: 0.95rem; }
+  <!-- Tailwind utilities load after main.css, as the CDN build did, so they win ties -->
+  <link rel="stylesheet" href="assets/styles/tailwind.css?v=26379f2c" />
+  <link rel="author" href="https://adarshg.dev" />
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://saints.christuniversity.in/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Delegate links",
+      "item": "https://saints.christuniversity.in/links"
     }
-
-    @media (prefers-reduced-motion: reduce) {
-      .card, .go { transition: none; }
-      .card:hover, .card:active, .card:hover .go { transform: none; }
-    }
-  </style>
+  ]
+}
+  </script>
 </head>
-<body>
+
+<body data-own-meta class="font-sans bg-white text-gray-800 antialiased">
 <!-- Google Tag Manager (noscript) -->
 <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-WCSXFZ7L"
 height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <!-- End Google Tag Manager (noscript) -->
 
-  <div class="masthead">
-    <div class="frame brands">
-      <a href="https://christuniversity.in/" target="_blank" rel="noopener" aria-label="CHRIST (Deemed to be University), opens in a new tab">
-        <img src="assets/images/logos/christ_main_blue-gold.webp" alt="" width="400" height="128" />
-      </a>
-      <a href="/" aria-label="SAINTS 2027 home">
-        <img src="assets/images/logos/saints_main.webp" alt="" width="330" height="128" />
-      </a>
+<div id="scroll-progress" aria-hidden="true"></div>
+
+<header id="main-header" class="fixed top-0 left-0 right-0 z-50">
+
+  <!-- ── Slides away on scroll: Topbar + Top Header ───── -->
+  <div id="header-top">
+
+    <!-- LAYER 1 — TOPBAR (Announcements) -->
+    <div id="topbar" class="topbar">
+      <div class="topbar-inner container mx-auto flex items-center gap-3">
+
+        <span class="topbar-badge">
+          <span class="topbar-pulse"></span> Updates
+        </span>
+
+        <div class="ticker-mask flex-1 overflow-hidden relative">
+          <div class="ticker-track inline-flex items-center gap-12">
+            <span><strong>Abstract submission is open.</strong> Submit by <strong data-date="Abstract Deadline">25 November 2026</strong>.</span>
+            <span><strong>Plenary speakers announced</strong> for all four tracks.</span>
+            <span><strong>Conference dates:</strong> <span data-date="Conference Dates">6&ndash;8 January 2027</span>, CHRIST (Deemed to be University), Bangalore</span>
+            <span><strong>Best Paper Awards</strong> across all four tracks.</span>
+          </div>
+        </div>
+
+        <button id="topbar-close" aria-label="Close announcements bar" class="topbar-close">
+          <i class="fa-solid fa-xmark text-xs"></i>
+        </button>
+
+      </div>
     </div>
+    <!-- end Topbar -->
+
+    <!-- LAYER 2 — TOP HEADER (Logos & Branding) -->
+    <div id="top-header" class="top-header">
+      <div class="container mx-auto py-3 flex items-center justify-between gap-4 sm:gap-6">
+
+        <!-- Left — University Logo -->
+        <a href="https://christuniversity.in/" target="_blank" rel="noopener" class="logo-link" aria-label="CHRIST (Deemed to be University), opens in a new tab">
+          <img src="assets/images/logos/christ_main_blue-gold.webp" width="400" height="128"
+            alt="CHRIST (Deemed to be University)"
+            class="h-12 sm:h-16 w-auto object-contain" />
+        </a>
+
+        <!-- Center — SAINTS Logo -->
+        <a href="/" class="logo-link" aria-label="SAINTS 2027 home">
+          <img src="assets/images/logos/saints_main.webp" width="330" height="128"
+            alt="SAINTS 2027 Logo"
+            class="h-12 sm:h-16 w-auto object-contain" />
+        </a>
+
+        <!-- Right — Gold Sponsor -->
+        <div class="sponsor-chip">
+          <span class="sponsor-label">
+            <i class="fa-solid fa-medal"></i> Gold Sponsor
+          </span>
+          <img src="assets/images/logos/rsi-supports-research-gold-sponsor.webp" width="113" height="112"
+            alt="RSI Supports Research — Gold Sponsor"
+            class="h-10 sm:h-14 w-auto object-contain" />
+        </div>
+
+      </div>
+    </div>
+    <!-- end Top Header -->
+
   </div>
+  <!-- end #header-top -->
 
-  <header class="hero">
-    <div class="frame">
 
-      <p class="eyebrow">Delegate links</p>
-      <h1>SAINTS 2027</h1>
-      <ul class="meta">
-        <li>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
-          6&ndash;8 January 2027
+  <!-- LAYER 3 — NAVBAR (always visible) -->
+  <nav id="navbar" class="navbar" aria-label="Primary">
+    <div class="container mx-auto flex items-center justify-between h-16">
+
+      <!-- Compact brand (fades in once the top header has slid away) -->
+      <a href="/" class="nav-brand" aria-label="SAINTS 2027 home">
+        <img src="assets/images/logos/saints_main.webp" width="330" height="128" alt="SAINTS 2027" class="h-9 w-auto object-contain" />
+      </a>
+
+      <!-- Phone/tablet: event label while the logo row is visible -->
+      <span class="nav-meta"><b>SAINTS 2027</b><span>6&ndash;8 Jan 2027 &middot; Bangalore</span></span>
+
+      <!-- Desktop Nav Links -->
+      <ul class="nav-list hidden lg:flex items-center gap-1 text-sm font-medium">
+
+        <li><a href="/" class="nav-link">Home</a></li>
+        <li><a href="/#about" class="nav-link">About</a></li>
+
+        <!-- Speakers dropdown -->
+        <li class="nav-item relative">
+          <button class="nav-link" aria-haspopup="true">
+            Speakers <i class="fa-solid fa-chevron-down chev"></i>
+          </button>
+          <ul class="dropdown-menu" data-tracks-menu="desktop">
+            <li><a href="/track?track=1" class="dropdown-link"><span class="track-num">1</span><span class="dd-text"><b>Track 1</b></span><i class="fa-solid fa-arrow-right dd-arrow"></i></a></li>
+            <li><a href="/track?track=2" class="dropdown-link"><span class="track-num">2</span><span class="dd-text"><b>Track 2</b></span><i class="fa-solid fa-arrow-right dd-arrow"></i></a></li>
+            <li><a href="/track?track=3" class="dropdown-link"><span class="track-num">3</span><span class="dd-text"><b>Track 3</b></span><i class="fa-solid fa-arrow-right dd-arrow"></i></a></li>
+            <li><a href="/track?track=4" class="dropdown-link"><span class="track-num">4</span><span class="dd-text"><b>Track 4</b></span><i class="fa-solid fa-arrow-right dd-arrow"></i></a></li>
+          </ul>
         </li>
-        <li>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
-          CHRIST University, Bangalore
+
+        <li><a href="/registration" class="nav-link">Registration</a></li>
+
+        <li><a href="/publications" class="nav-link">Publications</a></li>
+        <li><a href="/schedule" class="nav-link">Schedule</a></li>
+        <li><a href="/#gallery" class="nav-link">Gallery</a></li>
+        <li><a href="/committee" class="nav-link">Committee</a></li>
+
+        <!-- Legacy dropdown -->
+        <li class="nav-item relative">
+          <button class="nav-link" aria-haspopup="true">
+            Legacy <i class="fa-solid fa-chevron-down chev"></i>
+          </button>
+          <ul class="dropdown-menu">
+            <li><a href="https://sites.google.com/christuniversity.in/saints/home?pli=1&amp;authuser=0" target="_blank" rel="noopener" class="dropdown-link"><span class="track-num"><i class="fa-regular fa-calendar"></i></span><span class="dd-text"><b>SAINTS 2026</b></span><i class="fa-solid fa-arrow-up-right-from-square dd-arrow"></i></a></li>
+            <li><a href="https://sites.google.com/christuniversity.in/saints-2024/home" target="_blank" rel="noopener" class="dropdown-link"><span class="track-num"><i class="fa-regular fa-calendar"></i></span><span class="dd-text"><b>SAINTS 2024</b></span><i class="fa-solid fa-arrow-up-right-from-square dd-arrow"></i></a></li>
+          </ul>
         </li>
+
       </ul>
-    </div>
-  </header>
+      <!-- end Desktop Nav -->
 
-  <main class="frame">
-    <ul class="links" aria-label="Conference links">
-      <li>
-        <a class="card" href="/schedule">
-          <span class="icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
-          </span>
-          <span>
-            <span class="label">Schedule</span>
-            <span class="hint">Sessions, speakers and venues for all three days</span>
-          </span>
-          <svg class="go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      <!-- Right: CTAs + Hamburger -->
+      <div class="flex items-center gap-2 sm:gap-3 ml-auto lg:ml-0">
+        <a href="/abstract" class="btn btn-primary nav-cta">
+          <span>Submit<span class="hidden sm:inline">&nbsp;Abstract</span></span> <i class="fa-solid fa-arrow-right btn-arrow"></i>
+        </a>
+        <button id="mobile-menu-btn" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="mobile-menu"
+          class="hamburger lg:hidden">
+          <span class="hamburger-line"></span>
+          <span class="hamburger-line"></span>
+          <span class="hamburger-line"></span>
+        </button>
+      </div>
+
+    </div>
+
+    <!-- Mobile Menu Panel -->
+    <div id="mobile-menu" class="lg:hidden">
+      <div class="mobile-menu-inner">
+        <ul class="container mx-auto py-3 flex flex-col gap-1 text-sm font-medium">
+          <li><a href="/" class="m-link">Home</a></li>
+          <li><a href="/#about" class="m-link">About</a></li>
+          <li>
+            <button class="mobile-accordion-btn m-link w-full flex items-center justify-between" data-target="mobile-speakers" aria-expanded="false">
+              Speakers <i class="fa-solid fa-chevron-down text-xs"></i>
+            </button>
+            <div id="mobile-speakers" class="mobile-submenu"><ul data-tracks-menu="mobile">
+              <li><a href="/track?track=1" class="m-sublink m-track"><span class="m-text"><b>Track 1</b></span><i class="fa-solid fa-arrow-right m-arrow"></i></a></li>
+              <li><a href="/track?track=2" class="m-sublink m-track"><span class="m-text"><b>Track 2</b></span><i class="fa-solid fa-arrow-right m-arrow"></i></a></li>
+              <li><a href="/track?track=3" class="m-sublink m-track"><span class="m-text"><b>Track 3</b></span><i class="fa-solid fa-arrow-right m-arrow"></i></a></li>
+              <li><a href="/track?track=4" class="m-sublink m-track"><span class="m-text"><b>Track 4</b></span><i class="fa-solid fa-arrow-right m-arrow"></i></a></li>
+            </ul></div>
+          </li>
+          <li><a href="/registration" class="m-link">Registration</a></li>
+          <li><a href="/publications" class="m-link">Publications</a></li>
+          <li><a href="/schedule" class="m-link">Schedule</a></li>
+          <li><a href="/#gallery" class="m-link">Gallery</a></li>
+          <li><a href="/committee" class="m-link">Committee</a></li>
+          <li>
+            <button class="mobile-accordion-btn m-link w-full flex items-center justify-between" data-target="mobile-legacy" aria-expanded="false">
+              Legacy <i class="fa-solid fa-chevron-down text-xs"></i>
+            </button>
+            <div id="mobile-legacy" class="mobile-submenu"><ul>
+              <li><a href="https://sites.google.com/christuniversity.in/saints/home?pli=1&amp;authuser=0" target="_blank" rel="noopener" class="m-sublink">SAINTS 2026</a></li>
+              <li><a href="https://sites.google.com/christuniversity.in/saints-2024/home" target="_blank" rel="noopener" class="m-sublink">SAINTS 2024</a></li>
+            </ul></div>
+          </li>
+          <li class="m-cta">
+            <a href="/abstract" class="btn btn-primary justify-center">Submit Abstract <i class="fa-solid fa-arrow-right btn-arrow"></i></a>
+            <a href="/registration" class="btn btn-ghost justify-center">Register</a>
+          </li>
+          <li class="m-contact"><a href="mailto:saints@christuniversity.in"><i class="fa-regular fa-envelope"></i> saints@christuniversity.in</a></li>
+        </ul>
+      </div>
+    </div>
+    <!-- end Mobile Menu Panel -->
+
+  </nav>
+  <!-- end Navbar -->
+
+</header>
+<!-- end #main-header -->
+
+<!-- ═══ DELEGATE LINKS  (QR landing page: saints-links-qr.svg points here) ═══ -->
+<section id="page-hero" class="relative overflow-hidden bg-primary-950 text-white">
+  <img src="assets/images/website-assets/hero-section-1280.webp"
+    srcset="assets/images/website-assets/hero-section-640.webp 640w, assets/images/website-assets/hero-section-1280.webp 1280w, assets/images/website-assets/hero-section-1920.webp 1920w"
+    sizes="100vw" width="1920" height="1200" alt="" fetchpriority="high" decoding="async"
+    class="absolute inset-0 w-full h-full object-cover object-center" />
+  <div class="absolute inset-0 hero-tint"></div>
+  <div class="absolute bottom-0 left-0 right-0 h-1 bg-accent-500"></div>
+  <div class="relative z-10 container mx-auto">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><span>Delegate links</span></nav>
+    <p class="eyebrow eyebrow-light mt-6">SAINTS 2027</p>
+    <h1 class="font-display text-4xl sm:text-5xl font-bold leading-tight mt-4 mb-4">Delegate links</h1>
+    <p class="text-white/75 text-lg max-w-2xl">The schedule, the abstract book and the campus map, in one place.</p>
+  </div>
+</section>
+
+<section class="section section-paper">
+  <div class="container mx-auto">
+    <ul class="grid md:grid-cols-3 gap-6" aria-label="Conference links">
+      <li data-reveal>
+        <a href="/schedule" class="day ql">
+          <span class="ql-icon" aria-hidden="true"><i class="fa-regular fa-calendar"></i></span>
+          <p class="day-n">Programme</p>
+          <h2 class="day-d">Schedule</h2>
+          <p class="ql-text">Sessions, speakers and venues for all three days, <span data-date="Conference Dates">6&ndash;8 January 2027</span>.</p>
+          <span class="link-arrow">View the schedule <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
         </a>
       </li>
-      <li>
+      <li data-reveal style="--d:100ms">
         <!-- Drop the final PDF at this path (or swap the href for a hosted link) -->
-        <a class="card" href="/assets/files/SAINTS-2027-Abstract-Book.pdf" target="_blank" rel="noopener">
-          <span class="icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5V5a2 2 0 0 1 2-2h13v16H6.5a2.5 2.5 0 0 0 0 5H19"/><path d="M8 7h7M8 11h5"/></svg>
-          </span>
-          <span>
-            <span class="label">Abstract book</span>
-            <span class="hint">Every accepted abstract, as a PDF</span>
-          </span>
-          <svg class="go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        <a href="/assets/files/SAINTS-2027-Abstract-Book.pdf" target="_blank" rel="noopener" class="day ql" aria-label="Abstract book, PDF, opens in a new tab">
+          <span class="ql-icon" aria-hidden="true"><i class="fa-solid fa-book-open"></i></span>
+          <p class="day-n">Proceedings</p>
+          <h2 class="day-d">Abstract book</h2>
+          <p class="ql-text">Every accepted abstract from the conference, as a PDF.</p>
+          <span class="link-arrow">Open the PDF <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></span>
         </a>
       </li>
-      <li>
-        <a class="card" href="https://maps.app.goo.gl/uuUKjwd8Y8pchqi28" target="_blank" rel="noopener">
-          <span class="icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Z"/><path d="M9 4v14M15 6v14"/></svg>
-          </span>
-          <span>
-            <span class="label">Map</span>
-            <span class="hint">Directions to the campus in Google Maps</span>
-          </span>
-          <svg class="go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      <li data-reveal style="--d:200ms">
+        <a href="https://maps.app.goo.gl/uuUKjwd8Y8pchqi28" target="_blank" rel="noopener" class="day ql" aria-label="Map, Google Maps, opens in a new tab">
+          <span class="ql-icon" aria-hidden="true"><i class="fa-regular fa-map"></i></span>
+          <p class="day-n">Venue</p>
+          <h2 class="day-d">Map</h2>
+          <p class="ql-text">CHRIST (Deemed to be University), Bangalore. Directions in Google Maps.</p>
+          <span class="link-arrow">Get directions <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></span>
         </a>
       </li>
     </ul>
+    <a href="/" class="link-arrow mt-8">Visit the full conference website <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+  </div>
+</section>
 
-    <a class="home" href="/">Visit the full conference website</a>
-  </main>
 
-  <footer>
-    <div class="frame">
-      <p>Need help? <a href="mailto:saints@christuniversity.in">saints@christuniversity.in</a></p>
+<footer class="site-footer">
+
+  <!-- Info -->
+  <div class="container mx-auto foot-info">
+    <div class="foot-org">
+      <p class="foot-h">Organised by</p>
+      <a href="https://christuniversity.in/" target="_blank" rel="noopener" class="logo-link" aria-label="CHRIST (Deemed to be University), opens in a new tab">
+        <img src="assets/images/logos/CULOGO25_White.webp" width="331" height="112" loading="lazy" decoding="async" alt="CHRIST (Deemed to be University)" class="foot-logo" />
+      </a>
+      <p class="foot-about"><a href="https://christuniversity.in/schools/school-of-sciences" target="_blank" rel="noopener" class="foot-a">School of Sciences</a>, CHRIST (Deemed to be University)</p>
     </div>
-  </footer>
+
+    <nav class="foot-explore" aria-label="Footer">
+      <p class="foot-h">Explore</p>
+      <ul class="foot-list">
+        <li><a href="/#about" class="foot-a">About</a></li>
+        <li><a href="/#speakers" class="foot-a">Tracks &amp; speakers</a></li>
+        <li><a href="/schedule" class="foot-a">Schedule</a></li>
+        <li><a href="/#gallery" class="foot-a">Gallery</a></li>
+        <li><a href="/committee" class="foot-a">Committee</a></li>
+        <li><a href="/abstract" class="foot-a">Abstract submission</a></li>
+        <li><a href="/publications" class="foot-a">Publications</a></li>
+        <li><a href="/registration" class="foot-a">Registration &amp; fees</a></li>
+      </ul>
+    </nav>
+
+    <div class="foot-reach">
+      <p class="foot-h">Contact</p>
+      <ul class="foot-contact">
+        <li>
+          <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
+          <a href="https://maps.app.goo.gl/uuUKjwd8Y8pchqi28" target="_blank" rel="noopener" class="foot-a">CHRIST (Deemed to be University), Bangalore, India</a>
+        </li>
+        <li>
+          <i class="fa-regular fa-calendar" aria-hidden="true"></i>
+          <span data-date="Conference Dates">6&ndash;8 January 2027</span>
+        </li>
+        <li>
+          <i class="fa-regular fa-envelope" aria-hidden="true"></i>
+          <a href="mailto:saints@christuniversity.in" class="foot-a">saints@christuniversity.in</a>
+        </li>
+      </ul>
+      <ul class="socials" aria-label="CHRIST University on social media">
+        <li><a href="https://christbangalore.blogspot.com/" target="_blank" rel="noopener" aria-label="Blog"><i class="fa-brands fa-blogger-b"></i></a></li>
+        <li><a href="https://www.youtube.com/thechristuniversity" target="_blank" rel="noopener" aria-label="YouTube"><i class="fa-brands fa-youtube"></i></a></li>
+        <li><a href="https://www.facebook.com/www.christuniversity.in/" target="_blank" rel="noopener" aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i></a></li>
+        <li><a href="https://www.instagram.com/christ_university_bangalore/" target="_blank" rel="noopener" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a></li>
+        <li><a href="https://www.linkedin.com/school/christ-university-bangalore/posts/" target="_blank" rel="noopener" aria-label="LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a></li>
+        <li><a href="https://x.com/christbangalore" target="_blank" rel="noopener" aria-label="X"><i class="fa-brands fa-x-twitter"></i></a></li>
+      </ul>
+    </div>
+  </div>
+
+
+  <div class="foot-bottom">
+    <div class="container mx-auto foot-bottom-inner">
+      <p data-site-text="footer_text">&copy; 2027 SAINTS Organizing Committee. All rights reserved.</p>
+      <div class="foot-credit">
+        <p class="fc-by"><span class="fc-label">Designed &amp; developed by</span> <a href="https://adarshg.dev" target="_blank" rel="noopener author" title="Adarsh Gupta's website (opens in a new tab)" aria-label="Adarsh Gupta, website, opens in a new tab">Adarsh Gupta</a> <span class="fc-amp">&amp;</span> <a href="https://abhinavjain.dev" target="_blank" rel="noopener" title="Abhinav Jain's website (opens in a new tab)" aria-label="Abhinav Jain, website, opens in a new tab">Abhinav Jain</a></p>
+        <a class="fc-report" data-report href="mailto:saints@christuniversity.in?subject=SAINTS%202027%20website%3A%20issue%20report"><i class="fa-regular fa-envelope" aria-hidden="true"></i>Report a site issue</a>
+      </div>
+      <a href="#top" class="foot-top">Back to top <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+    </div>
+  </div>
+</footer>
+
+<script defer src="assets/js/main.js?v=66575a22"></script>
+<script defer src="assets/js/backend.js?v=16aba2fa" data-snapshot="assets/js/snapshot.js?v=ba0c5f19"></script>
+
 </body>
 </html>
