@@ -25,7 +25,7 @@ const trackRewrites = fs.readdirSync(root).filter((f) => /^track-[0-9]+\.html$/.
 fs.writeFileSync(path.join(dist, '_redirects'), [
   ...trackRewrites,
   '/index.html / 301!',
-  ...['abstract', 'committee', 'publications', 'registration', 'schedule', 'track'].map(page => `/${page}.html /${page} 301!`),
+  ...['abstract', 'committee', 'links', 'publications', 'registration', 'schedule', 'track'].map(page => `/${page}.html /${page} 301!`),
   '',
 ].join('\n'));
 
