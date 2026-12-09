@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Delegate links | SAINTS 2027</title>
+  <meta name="description" content="SAINTS 2027 at a glance: the conference schedule, the abstract book and the campus map." />
+  <!-- QR landing page: reached from printed material, not meant to rank in search -->
+  <meta name="robots" content="noindex, follow" />
+  <meta name="theme-color" content="#081330" />
+  <link rel="canonical" href="https://saints.christuniversity.in/links" />
+  <link rel="icon" type="image/png" sizes="32x32" href="https://res.cloudinary.com/dchqvsa57/image/upload/v1780542921/favicon-32x32_qu1mkw.png" />
+  <link rel="preload" href="assets/fonts/inter-latin-1.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="assets/fonts/newsreader-latin-3.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="assets/styles/fonts.css?v=b53c81d4" />
+  <!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-WCSXFZ7L');</script>
+<!-- End Google Tag Manager -->
+  <style>
+    :root {
+      color-scheme: light;
+      --navy: #081330;
+      --navy-2: #122650;
+      --ink: #0c1c3d;
+      --muted: #484e5d;
+      --paper: #f8f6f0;
+      --card: #ffffff;
+      --line: #ded9cb;
+      --gold: #d9b44a;
+      --gold-deep: #a67f1d;
+      --serif: Newsreader, Georgia, serif;
+      font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      color: var(--ink);
+      background: var(--paper);
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body { margin: 0; min-height: 100svh; display: flex; flex-direction: column; }
+    a { color: inherit; }
+    .frame { width: min(100% - 2.5rem, 34rem); margin-inline: auto; }
+
+    /* ── hero band ── */
+    .hero {
+      position: relative;
+      overflow: hidden;
+      padding: 0 0 4.75rem;
+      background:
+        radial-gradient(120% 80% at 100% 0%, rgb(58 95 163 / 45%) 0%, transparent 60%),
+        linear-gradient(180deg, var(--navy) 0%, var(--navy-2) 100%);
+      color: #fff;
+    }
+    .hero::after {
+      /* thin gold rule echoing the 404 page frame */
+      content: "";
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+      height: 3px;
+      background: linear-gradient(90deg, transparent, var(--gold) 20%, var(--gold) 80%, transparent);
+      opacity: 0.85;
+    }
+    .masthead { padding-top: env(safe-area-inset-top); background: var(--paper); border-bottom: 1px solid var(--line); }
+    .brands { display: flex; align-items: center; gap: 0.9rem; min-height: 3.75rem; }
+    .brands a { display: block; line-height: 0; }
+    .brands img { display: block; height: 2.25rem; width: auto; }
+    .brands a + a { padding-left: 0.9rem; border-left: 1px solid var(--line); }
+    .eyebrow {
+      margin: 0 0 0.6rem;
+      padding-top: 2rem;
+      color: var(--gold);
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+    h1 {
+      margin: 0;
+      font: 700 clamp(2.4rem, 10vw, 3.25rem)/1 var(--serif);
+      letter-spacing: -0.035em;
+    }
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem 1.1rem;
+      margin: 0.9rem 0 0;
+      padding: 0;
+      list-style: none;
+      color: rgb(255 255 255 / 78%);
+      font-size: 0.9rem;
+    }
+    .meta li { display: inline-flex; align-items: center; gap: 0.4rem; }
+    .meta svg { width: 1rem; height: 1rem; color: var(--gold); flex: none; }
+
+    /* ── link cards ── */
+    main { flex: 1; }
+    .links {
+      display: grid;
+      gap: 0.85rem;
+      margin: -3.25rem auto 0;
+      padding: 0;
+      list-style: none;
+      position: relative;
+      z-index: 1;
+    }
+    .card {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 1rem;
+      min-height: 5.5rem;
+      padding: 1rem 1.1rem;
+      border: 1px solid var(--line);
+      border-radius: 0.85rem;
+      background: var(--card);
+      box-shadow: 0 1px 2px rgb(8 19 48 / 6%), 0 8px 24px -12px rgb(8 19 48 / 22%);
+      text-decoration: none;
+      -webkit-tap-highlight-color: transparent;
+      transition: transform 160ms ease, box-shadow 160ms ease, border-color 160ms ease;
+    }
+    .card:hover { border-color: #c9c1aa; box-shadow: 0 1px 2px rgb(8 19 48 / 6%), 0 14px 30px -14px rgb(8 19 48 / 32%); transform: translateY(-1px); }
+    .card:active { transform: scale(0.985); }
+    .card:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+    .icon {
+      display: grid;
+      place-items: center;
+      width: 3.1rem;
+      height: 3.1rem;
+      border-radius: 0.65rem;
+      background: var(--navy);
+      color: var(--gold);
+    }
+    .icon svg { width: 1.45rem; height: 1.45rem; }
+    .label { display: block; font: 700 1.3rem/1.15 var(--serif); letter-spacing: -0.01em; }
+    .hint { display: block; margin-top: 0.25rem; color: var(--muted); font-size: 0.85rem; line-height: 1.4; }
+    .go { width: 1.25rem; height: 1.25rem; color: var(--gold-deep); transition: transform 160ms ease; }
+    .card:hover .go { transform: translateX(3px); }
+
+    .home {
+      display: block;
+      width: fit-content;
+      margin: 1.6rem auto 0;
+      padding: 0.6rem 0.4rem;
+      color: var(--muted);
+      font-size: 0.875rem;
+      font-weight: 600;
+      text-underline-offset: 0.22em;
+    }
+
+    footer {
+      margin-top: 2.25rem;
+      padding: 1.1rem 0 max(1.4rem, env(safe-area-inset-bottom));
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 0.8125rem;
+      line-height: 1.6;
+      text-align: center;
+    }
+    footer p { margin: 0; }
+    footer a { font-weight: 600; text-underline-offset: 0.18em; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .card, .go { transition: none; }
+      .card:hover, .card:active, .card:hover .go { transform: none; }
+    }
+  </style>
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-WCSXFZ7L"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+
+  <div class="masthead">
+    <div class="frame brands">
+      <a href="https://christuniversity.in/" target="_blank" rel="noopener" aria-label="CHRIST (Deemed to be University), opens in a new tab">
+        <img src="assets/images/logos/christ_main_blue-gold.webp" alt="" width="400" height="128" />
+      </a>
+      <a href="/" aria-label="SAINTS 2027 home">
+        <img src="assets/images/logos/saints_main.webp" alt="" width="330" height="128" />
+      </a>
+    </div>
+  </div>
+
+  <header class="hero">
+    <div class="frame">
+
+      <p class="eyebrow">Delegate links</p>
+      <h1>SAINTS 2027</h1>
+      <ul class="meta">
+        <li>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+          6&ndash;8 January 2027
+        </li>
+        <li>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+          CHRIST University, Bangalore
+        </li>
+      </ul>
+    </div>
+  </header>
+
+  <main class="frame">
+    <ul class="links" aria-label="Conference links">
+      <li>
+        <a class="card" href="/schedule">
+          <span class="icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          </span>
+          <span>
+            <span class="label">Schedule</span>
+            <span class="hint">Sessions, speakers and venues for all three days</span>
+          </span>
+          <svg class="go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+      </li>
+      <li>
+        <!-- Drop the final PDF at this path (or swap the href for a hosted link) -->
+        <a class="card" href="/assets/files/SAINTS-2027-Abstract-Book.pdf" target="_blank" rel="noopener">
+          <span class="icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5V5a2 2 0 0 1 2-2h13v16H6.5a2.5 2.5 0 0 0 0 5H19"/><path d="M8 7h7M8 11h5"/></svg>
+          </span>
+          <span>
+            <span class="label">Abstract book</span>
+            <span class="hint">Every accepted abstract, as a PDF</span>
+          </span>
+          <svg class="go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+      </li>
+      <li>
+        <a class="card" href="https://maps.app.goo.gl/uuUKjwd8Y8pchqi28" target="_blank" rel="noopener">
+          <span class="icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Z"/><path d="M9 4v14M15 6v14"/></svg>
+          </span>
+          <span>
+            <span class="label">Map</span>
+            <span class="hint">Directions to the campus in Google Maps</span>
+          </span>
+          <svg class="go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+      </li>
+    </ul>
+
+    <a class="home" href="/">Visit the full conference website</a>
+  </main>
+
+  <footer>
+    <div class="frame">
+      <p>Need help? <a href="mailto:saints@christuniversity.in">saints@christuniversity.in</a></p>
+    </div>
+  </footer>
+</body>
+</html>
