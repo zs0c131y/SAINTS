@@ -422,7 +422,7 @@ body { background: #fff; color: #1f2937; }
 
 /* Delegate links (/links): .day cards made into whole-card links */
 .ql { display: flex; flex-direction: column; height: 100%; background: #fff; color: inherit; }
-.ql-icon { display: grid; place-items: center; width: 48px; height: 48px; margin-bottom: 22px; border-radius: 4px;
+.ql-icon { display: grid; place-items: center; width: 48px; height: 48px; margin-bottom: 22px; border-radius: 50%;
            background: var(--indigo-950); color: var(--amber-400); font-size: 20px; }
 .ql .day-d { margin-bottom: 10px; }
 .ql-text { color: var(--muted); font-size: 0.9375rem; line-height: 1.6; margin-bottom: 24px; }
