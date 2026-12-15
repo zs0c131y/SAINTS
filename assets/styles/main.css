@@ -1285,6 +1285,47 @@ a[target="_blank"]:is(.foot-a, .inline-link, .m-sublink, .fact-link):is(:hover, 
 .m-sublink[target="_blank"] { position: relative; }
 .m-sublink[target="_blank"]::after { position: absolute; margin: 0; width: 0.55em; top: calc(50% - 0.28em); right: 16px; }
 
+/* -- Footer credit: a profile card above each name on hover or keyboard focus ---
+   The name stays a plain link to the portfolio; the card is extra (aria-hidden, its button tabindex=-1).
+   Touch screens have no hover, so a tap keeps going straight to the portfolio. */
+.fc-person { position: relative; display: inline-block; }
+.fc-card {
+  position: absolute; left: 50%; bottom: 100%; z-index: 5; width: 18.5rem;
+  padding-bottom: 12px; /* hover bridge between the name and the card */
+  white-space: normal; text-align: left; line-height: 1.5;
+  opacity: 0; visibility: hidden; pointer-events: none;
+  transform: translate3d(-50%, 6px, 0) scale(0.98); transform-origin: 50% 100%;
+  transition: opacity 0.2s ease, transform 0.25s var(--ease-out), visibility 0s linear 0.25s;
+}
+@media (hover: hover) and (pointer: fine) {
+  .fc-person:hover .fc-card { opacity: 1; visibility: visible; pointer-events: auto; transform: translate3d(-50%, 0, 0) scale(1);
+    transition: opacity 0.2s ease 0.12s, transform 0.25s var(--ease-out) 0.12s, visibility 0s linear 0.12s; }
+}
+.fc-person > a:focus-visible + .fc-card { opacity: 1; visibility: visible; transform: translate3d(-50%, 0, 0) scale(1); transition-delay: 0s; }
+.fc-card-in {
+  display: block; padding: 18px; background: #fff; color: #1f2937;
+  border: 1px solid #e6e3da; border-top: 3px solid var(--amber-500); border-radius: 12px;
+  box-shadow: 0 28px 48px -20px rgba(8, 19, 48, 0.55), 0 2px 6px rgba(8, 19, 48, 0.08);
+}
+.fc-head { display: flex; align-items: center; gap: 12px; }
+.fc-av { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%;
+         background: var(--indigo-950); color: var(--amber-400); font-family: var(--font-display); font-size: 17px; font-weight: 600; }
+.fc-name { display: block; font-family: var(--font-display); font-size: 1.2rem; font-weight: 600; line-height: 1.2; color: var(--indigo-950); }
+.fc-role { display: block; margin-top: 3px; font-size: 10.5px; font-weight: 700; line-height: 1.4; letter-spacing: 0.12em; text-transform: uppercase; color: var(--amber-600); }
+.fc-desc { display: block; margin: 14px 0 8px; padding-top: 12px; border-top: 1px solid #ece9e0; font-size: 13.5px; color: var(--muted); }
+.fc-fact { display: flex; align-items: center; gap: 8px; margin-top: 6px; font-size: 13px; color: #374151; }
+.fc-fact i { flex: none; width: 14px; font-size: 12px; color: var(--amber-600); }
+.fc-by .fc-cta {
+  display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 16px; padding: 10px 14px; border-radius: 4px;
+  background: var(--indigo-950); color: #fff; font-size: 13px; font-weight: 600; text-decoration: none; transition: background-color 0.2s;
+}
+.fc-by .fc-cta:hover { background: var(--indigo-700); color: #fff; text-decoration: none; }
+.fc-cta i { font-size: 11px; color: var(--amber-400); }
+.foot-credit a.fc-cta::after { display: none; } /* it has its own icon */
+@media (prefers-reduced-motion: reduce) {
+  .fc-card, .fc-person:hover .fc-card { transition: none; transform: translate3d(-50%, 0, 0); }
+}
+
 
 /* ── Page transitions and entrances ─────────────────────────
    Moving between pages: the old page stays visible and recedes (shrinks a little,
