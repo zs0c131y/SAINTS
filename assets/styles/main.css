@@ -1285,45 +1285,98 @@ a[target="_blank"]:is(.foot-a, .inline-link, .m-sublink, .fact-link):is(:hover, 
 .m-sublink[target="_blank"] { position: relative; }
 .m-sublink[target="_blank"]::after { position: absolute; margin: 0; width: 0.55em; top: calc(50% - 0.28em); right: 16px; }
 
-/* -- Footer credit: a profile card above each name on hover or keyboard focus ---
-   The name stays a plain link to the portfolio; the card is extra (aria-hidden, its button tabindex=-1).
-   Touch screens have no hover, so a tap keeps going straight to the portfolio. */
-.fc-person { position: relative; display: inline-block; }
+/* -- Footer credit: profile hovercard above each name ------------------------
+   Navy cover with the hero's gold glow, photo over its edge, warm ivory body.
+   The name stays a plain link to the portfolio; the card is extra (aria-hidden, its button
+   tabindex=-1). Touch screens have no hover, so a tap still goes straight to the portfolio.
+   In: short intent delay, slight spring, contents settle in one after another.
+   Out: quicker, with a grace period so crossing the gap to the card never snaps it shut. */
+.fc-person { position: relative; display: inline-block; --fc-spring: cubic-bezier(0.2, 1.25, 0.35, 1); }
 .fc-card {
-  position: absolute; left: 50%; bottom: 100%; z-index: 5; width: 18.5rem;
-  padding-bottom: 12px; /* hover bridge between the name and the card */
+  position: absolute; left: 50%; bottom: 100%; z-index: 5; width: 19.5rem;
+  padding-bottom: 14px; /* hover bridge between the name and the card */
   white-space: normal; text-align: left; line-height: 1.5;
-  opacity: 0; visibility: hidden; pointer-events: none;
-  transform: translate3d(-50%, 6px, 0) scale(0.98); transform-origin: 50% 100%;
-  transition: opacity 0.2s ease, transform 0.25s var(--ease-out), visibility 0s linear 0.25s;
+  opacity: 0; visibility: hidden; pointer-events: none; filter: blur(4px);
+  transform: translate3d(-50%, 10px, 0) scale(0.95); transform-origin: 50% 100%;
+  transition: opacity 0.18s ease 0.12s, transform 0.22s ease 0.12s, filter 0.18s ease 0.12s, visibility 0s linear 0.3s;
 }
-@media (hover: hover) and (pointer: fine) {
-  .fc-person:hover .fc-card { opacity: 1; visibility: visible; pointer-events: auto; transform: translate3d(-50%, 0, 0) scale(1);
-    transition: opacity 0.2s ease 0.12s, transform 0.25s var(--ease-out) 0.12s, visibility 0s linear 0.12s; }
-}
-.fc-person > a:focus-visible + .fc-card { opacity: 1; visibility: visible; transform: translate3d(-50%, 0, 0) scale(1); transition-delay: 0s; }
 .fc-card-in {
-  display: block; padding: 18px; background: #fff; color: #1f2937;
-  border: 1px solid #e6e3da; border-top: 3px solid var(--amber-500); border-radius: 12px;
-  box-shadow: 0 28px 48px -20px rgba(8, 19, 48, 0.55), 0 2px 6px rgba(8, 19, 48, 0.08);
+  position: relative; display: block; overflow: hidden; border-radius: 18px;
+  background: #fffdf8; color: #1f2937;
+  box-shadow: 0 32px 60px -24px rgba(3, 8, 24, 0.7), 0 12px 24px -12px rgba(3, 8, 24, 0.35), 0 0 0 1px rgba(8, 19, 48, 0.06);
 }
-.fc-head { display: flex; align-items: center; gap: 12px; }
-.fc-av { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%;
-         background: var(--indigo-950); color: var(--amber-400); font-family: var(--font-display); font-size: 17px; font-weight: 600; }
-.fc-name { display: block; font-family: var(--font-display); font-size: 1.2rem; font-weight: 600; line-height: 1.2; color: var(--indigo-950); }
-.fc-role { display: block; margin-top: 3px; font-size: 10.5px; font-weight: 700; line-height: 1.4; letter-spacing: 0.12em; text-transform: uppercase; color: var(--amber-600); }
-.fc-desc { display: block; margin: 14px 0 8px; padding-top: 12px; border-top: 1px solid #ece9e0; font-size: 13.5px; color: var(--muted); }
-.fc-fact { display: flex; align-items: center; gap: 8px; margin-top: 6px; font-size: 13px; color: #374151; }
-.fc-fact i { flex: none; width: 14px; font-size: 12px; color: var(--amber-600); }
+.fc-card::after { /* caret pointing at the name */
+  content: ""; position: absolute; left: 50%; bottom: 8px; width: 13px; height: 13px; background: #fffdf8;
+  transform: translateX(-50%) rotate(45deg); border-radius: 0 0 3px 0;
+}
+.fc-cover {
+  display: block; height: 78px;
+  background:
+    radial-gradient(120% 140% at 100% 0%, rgba(217, 180, 74, 0.45) 0%, rgba(217, 180, 74, 0) 55%),
+    radial-gradient(90% 120% at 0% 100%, rgba(58, 95, 163, 0.55) 0%, rgba(58, 95, 163, 0) 60%),
+    linear-gradient(135deg, #081330 0%, #122650 55%, #1a3466 100%);
+}
+.fc-photo {
+  position: absolute; left: 20px; top: 40px; width: 72px; height: 72px; border-radius: 50%; overflow: hidden;
+  background: linear-gradient(160deg, #e7ecf5 0%, #c6d1e6 100%); /* backdrop for cut-out portraits */
+  border: 4px solid #fffdf8; box-shadow: 0 0 0 1.5px rgba(196, 154, 44, 0.75), 0 10px 22px -8px rgba(8, 19, 48, 0.45);
+}
+.fc-photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .fc-by .fc-cta {
-  display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 16px; padding: 10px 14px; border-radius: 4px;
-  background: var(--indigo-950); color: #fff; font-size: 13px; font-weight: 600; text-decoration: none; transition: background-color 0.2s;
+  position: absolute; top: 14px; right: 14px; display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 12px 6px 14px; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.28);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  color: #fff; font-size: 12.5px; font-weight: 600; letter-spacing: 0.01em; line-height: 1.2; text-decoration: none;
 }
-.fc-by .fc-cta:hover { background: var(--indigo-700); color: #fff; text-decoration: none; }
-.fc-cta i { font-size: 11px; color: var(--amber-400); }
-.foot-credit a.fc-cta::after { display: none; } /* it has its own icon */
+.fc-cta i { font-size: 10px; transform: rotate(-45deg); transition: transform 0.25s var(--ease-out); }
+.fc-by .fc-cta:hover { background: var(--amber-400); border-color: var(--amber-400); color: var(--indigo-950); text-decoration: none; }
+.fc-cta:hover i { transform: rotate(-45deg) translateX(2px); }
+.foot-credit a.fc-cta::after { display: none; } /* it has its own arrow */
+.fc-body { display: block; padding: 50px 20px 20px; }
+.fc-name { display: block; font-family: var(--font-display); font-size: 1.3rem; font-weight: 600; line-height: 1.15; letter-spacing: -0.01em; color: var(--indigo-950); }
+.fc-role { display: block; margin-top: 4px; font-size: 12.5px; font-weight: 600; color: var(--amber-600); }
+.fc-desc { display: block; margin-top: 10px; font-size: 13.5px; line-height: 1.55; color: var(--muted); }
+.fc-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+.fc-chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px;
+           background: #f2eee3; color: #374151; font-size: 12px; font-weight: 500; }
+.fc-chip i { font-size: 10.5px; color: var(--amber-600); }
+/* contents start slightly low and settle in when the card opens; they reset at once on close */
+.fc-photo, .fc-body > *, .fc-cta { opacity: 0; transition: opacity 0.12s ease, transform 0.12s ease; }
+.fc-photo { transform: scale(0.7); }
+.fc-body > * { transform: translate3d(0, 8px, 0); }
+.fc-cta { transform: translate3d(6px, 0, 0); }
+.fc-body > * { transition: opacity 0.3s ease, transform 0.45s var(--fc-spring); }
+@media (hover: hover) and (pointer: fine) {
+  .fc-person:hover .fc-card {
+    opacity: 1; visibility: visible; pointer-events: auto; filter: none; transform: translate3d(-50%, 0, 0) scale(1);
+    transition: opacity 0.26s ease 0.1s, transform 0.5s var(--fc-spring) 0.1s, filter 0.3s ease 0.1s, visibility 0s linear 0.1s;
+  }
+  .fc-person:hover :is(.fc-photo, .fc-body > *, .fc-cta) { opacity: 1; transform: none; }
+  .fc-person:hover .fc-photo   { transition: opacity 0.3s ease 0.16s, transform 0.55s var(--fc-spring) 0.16s; }
+  .fc-person:hover .fc-cta     { transition: opacity 0.3s ease 0.22s, transform 0.45s var(--fc-spring) 0.22s, background-color 0.2s, color 0.2s, border-color 0.2s; }
+  .fc-person:hover .fc-name    { transition-delay: 0.2s; }
+  .fc-person:hover .fc-role    { transition-delay: 0.24s; }
+  .fc-person:hover .fc-desc    { transition-delay: 0.28s; }
+  .fc-person:hover .fc-chips   { transition-delay: 0.32s; }
+}
+.fc-person:has(> a:focus-visible) .fc-card {
+    opacity: 1; visibility: visible; pointer-events: auto; filter: none; transform: translate3d(-50%, 0, 0) scale(1);
+    transition: opacity 0.26s ease 0.1s, transform 0.5s var(--fc-spring) 0.1s, filter 0.3s ease 0.1s, visibility 0s linear 0.1s;
+  }
+  .fc-person:has(> a:focus-visible) :is(.fc-photo, .fc-body > *, .fc-cta) { opacity: 1; transform: none; }
+  .fc-person:has(> a:focus-visible) .fc-photo   { transition: opacity 0.3s ease 0.16s, transform 0.55s var(--fc-spring) 0.16s; }
+  .fc-person:has(> a:focus-visible) .fc-cta     { transition: opacity 0.3s ease 0.22s, transform 0.45s var(--fc-spring) 0.22s, background-color 0.2s, color 0.2s, border-color 0.2s; }
+  .fc-person:has(> a:focus-visible) .fc-name    { transition-delay: 0.2s; }
+  .fc-person:has(> a:focus-visible) .fc-role    { transition-delay: 0.24s; }
+  .fc-person:has(> a:focus-visible) .fc-desc    { transition-delay: 0.28s; }
+  .fc-person:has(> a:focus-visible) .fc-chips   { transition-delay: 0.32s; }
 @media (prefers-reduced-motion: reduce) {
-  .fc-card, .fc-person:hover .fc-card { transition: none; transform: translate3d(-50%, 0, 0); }
+  /* no movement or blur: a plain fade, contents shown with the card */
+  .fc-person .fc-card, .fc-person:hover .fc-card, .fc-person:has(> a:focus-visible) .fc-card {
+    filter: none; transform: translate3d(-50%, 0, 0); transition: opacity 0.15s ease, visibility 0s linear 0.15s;
+  }
+  .fc-person :is(.fc-photo, .fc-body > *, .fc-cta) { opacity: 1 !important; transform: none !important; transition: none !important; }
 }
 
 
