@@ -1301,8 +1301,10 @@ a[target="_blank"]:is(.foot-a, .inline-link, .m-sublink, .fact-link):is(:hover, 
   transition: opacity 0.18s ease 0.12s, transform 0.22s ease 0.12s, filter 0.18s ease 0.12s, visibility 0s linear 0.3s;
 }
 .fc-card-in {
-  position: relative; display: block; overflow: hidden; border-radius: 18px;
-  background: #fffdf8; color: #1f2937;
+  position: relative; display: block; overflow: hidden; border-radius: 18px; color: #1f2937;
+  /* navy under the cover area, ivory below: anti-aliasing at the rounded top corners
+     then blends navy into navy, so no light hairline shows around the cover */
+  background: linear-gradient(135deg, #081330 0%, #122650 55%, #1a3466 100%) top / 100% 78px no-repeat, #fffdf8;
   box-shadow: 0 32px 60px -24px rgba(3, 8, 24, 0.7), 0 12px 24px -12px rgba(3, 8, 24, 0.35), 0 0 0 1px rgba(8, 19, 48, 0.06);
 }
 .fc-card::after { /* caret pointing at the name */
