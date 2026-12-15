@@ -467,7 +467,8 @@
     [/sprick/i, 'assets/images/speakers/barbara-sprick.jpg'],
     [/sundararajan/i, 'assets/images/speakers/srinivasan-sundararajan.jpg'],
     [/ayesha noor/i, 'assets/images/speakers/ayesha-noor.jpg'],
-    [/soriano/i, 'assets/images/speakers/soriano-sony.jpeg']
+    [/soriano/i, 'assets/images/speakers/soriano-sony.jpeg'],
+    [/sivakumar/i, 'assets/images/speakers/v-sivakumar.jpg']
   ];
   const localPhoto = s => (LOCAL_PHOTOS.find(p => p[0].test(s.speaker_fullname || '')) || [])[1] || '';
   function speakerCard(s) {
