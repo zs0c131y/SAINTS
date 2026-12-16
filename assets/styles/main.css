@@ -1526,9 +1526,10 @@ body:has(#main-header:not(.is-collapsed)) .sch-bar { top: calc(var(--collapse-y)
 
 /* Ceremony with named dignitaries (inauguration): warm card, one column per guest */
 .sch-item.has-guests .sch-body { background: linear-gradient(180deg, #fffaf0, #fff 70%); border-color: #ecdcb4 #ecdcb4 #ecdcb4 var(--amber-500); padding: 20px 24px 22px; }
-.sch-ctitle { display: flex; align-items: center; gap: 10px; font-family: var(--font-display); font-weight: 700; font-size: 1.35rem; line-height: 1.2;
+.sch-ctitle { display: flex; align-items: baseline; gap: 10px; font-family: var(--font-display); font-weight: 700; font-size: 1.35rem; line-height: 1.2;
               color: var(--indigo-950); }
-.sch-ctitle i { flex: none; font-size: 1rem; color: var(--amber-600); }
+/* baseline-aligned and cap-height tall, so the icon lines up with the capitals rather than the line box */
+.sch-ctitle i { flex: none; font-size: 0.72em; color: var(--amber-600); }
 .sch-guests { list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 16px 24px; clear: both;
               margin-top: 16px; padding-top: 16px; border-top: 1px solid #efe4c8; }
 .sch-guests li { display: flex; flex-direction: column; min-width: 0; }
