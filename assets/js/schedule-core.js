@@ -121,6 +121,15 @@
     return { type: 'session', title, chair: m ? m[2].trim() : '' };
   }
 
+  const CHAIR = /^Chair(?:person)?\s*:\s*(.+)$/i;
+  // "Chief Guest: ...", "Guest of Honor: ...": a short role, a colon, then the person
+  const ROLE = /^([A-Za-z][A-Za-z .'-]{1,40}?)\s*:\s*(.+)$/;
+  // role + "Prof. Jane Doe, University, Country" → { role, name, aff }
+  function guest(role, who) {
+    const sp = splitSpeaker(who);
+    return { role: clean(role).replace(/\s+/g, ' '), name: sp.name, aff: sp.aff };
+  }
+
   const LABELS = { 'Cultural event': 'Cultural evening', 'Tea': 'Tea break', 'Tea Break': 'Tea break', 'High Tea': 'High tea', 'Gala Dinner': 'Gala dinner' };
 
   function item(timeCell, eventCell, venueCell, prevEnd) {
@@ -136,13 +145,27 @@
       row.title = special ? special[2] : clean(lines[1] || '');
     } else if (row.kind === 'keynote') {
       const sp = splitSpeaker(text.replace(/^Keynote Address by\s*/i, ''));
-      row.label = 'Keynote address'; row.speaker = sp.name; row.affiliation = sp.aff;
-      row.chair = lines[1] ? clean(lines[1]).replace(/^Chairperson:\s*/i, '') : '';
+      row.label = 'Keynote address'; row.speaker = sp.name; row.affiliation = sp.aff; row.chair = '';
+      // later lines: "Chairperson: X", anything else is the talk title
+      lines.slice(1).map(clean).forEach(l => {
+        const c = CHAIR.exec(l);
+        if (c) row.chair = c[1]; else if (!row.title) row.title = l;
+      });
+    } else if (row.kind === 'ceremony') {
+      // "Inauguration & Presidential Address by X, Role" then one "Chief Guest: Y, Place" line per guest
+      const m = /^(Inauguration|Valedictory)\s*(?:&|and)\s*(.*?\baddress)\s+by\s+(.+)$/i.exec(text);
+      row.label = m ? m[1].charAt(0).toUpperCase() + m[1].slice(1).toLowerCase() : (text === text.toUpperCase() ? text.charAt(0) + text.slice(1).toLowerCase() : text);
+      const guests = [];
+      if (m) guests.push(guest(m[2], m[3]));
+      lines.slice(1).map(clean).forEach(l => {
+        const g = ROLE.exec(l);
+        if (g) guests.push(guest(g[1], g[2]));
+        else row.detail = row.detail ? row.detail + ' · ' + l : l;
+      });
+      if (guests.length) row.guests = guests;
     } else if (row.kind !== 'tba') {
       let label = text === text.toUpperCase() ? text.charAt(0) + text.slice(1).toLowerCase() : text;
-      const ia = /^Inauguration & Address by (.*)$/i.exec(label);
-      if (ia) { label = 'Inauguration'; row.detail = 'Address by ' + ia[1]; }
-      else if (/^Oral Presentations \(Three/i.test(label)) { label = 'Oral presentations'; row.detail = 'Three parallel sessions, innovation pitch and thesis presentations'; }
+      if (/^Oral Presentations \(Three/i.test(label)) { label = 'Oral presentations'; row.detail = 'Three parallel sessions, innovation pitch and thesis presentations'; }
       else if (/^Oral Presentations? \d+$/i.test(label)) label = 'Oral presentations';
       else if (/^Poster presentation/i.test(label)) label = 'Poster and online presentations';
       row.label = LABELS[label] || label;
@@ -278,13 +301,19 @@
           (r.title ? '<p class="sch-title">' + esc(r.title) + '</p>' : '');
       } else if (r.kind === 'keynote') {
         body = '<p class="sch-kicker">' + icon('microphone-lines') + ' ' + esc(r.label) + '</p><p class="sch-speaker">' + esc(r.speaker) + '</p>' +
-          (r.affiliation ? '<p class="sch-aff">' + esc(r.affiliation) + '</p>' : '') + chairLine(r.chair);
+          (r.affiliation ? '<p class="sch-aff">' + esc(r.affiliation) + '</p>' : '') +
+          (r.title ? '<p class="sch-title">' + esc(r.title) + '</p>' : '') + chairLine(r.chair);
+      } else if (r.guests && r.guests.length) {
+        body = '<p class="sch-ctitle">' + icon('award') + '<span>' + esc(r.label) + '</span></p>' +
+          (r.detail ? '<p class="sch-aff">' + esc(r.detail) + '</p>' : '') +
+          '<ul class="sch-guests">' + r.guests.map(g => '<li><span class="sch-role">' + esc(g.role) + '</span><b class="sch-gname">' + esc(g.name) +
+            '</b>' + (g.aff ? '<span class="sch-gaff">' + esc(g.aff) + '</span>' : '') + '</li>').join('') + '</ul>' + chairLine(r.chair);
       } else if (r.kind === 'tba') {
         body = '<p class="sch-label">Speakers to be announced</p><p class="sch-aff">' + (r.count === 1 ? 'One talk' : r.count + ' talks') + '</p>';
       } else {
         body = '<p class="sch-label">' + esc(r.label) + '</p>' + (r.detail ? '<p class="sch-aff">' + esc(r.detail) + '</p>' : '') + chairLine(r.chair);
       }
-      return '<li class="sch-item sch-item--' + r.kind + (sh ? ' is-shared' : '') + '" ' + attrs + '>' + timeCell(day, r) + '<div class="sch-body">' +
+      return '<li class="sch-item sch-item--' + r.kind + (r.guests && r.guests.length ? ' has-guests' : '') + (sh ? ' is-shared' : '') + '" ' + attrs + '>' + timeCell(day, r) + '<div class="sch-body">' +
         (sh ? '<span class="sch-tag">All tracks</span>' : '') + body + venue + '</div></li>';
     }
 
