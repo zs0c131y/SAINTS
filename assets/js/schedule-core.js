@@ -58,7 +58,9 @@
 
   /* ── Cleaning ────────────────────────────────────────── */
   const FIXES = [['Planery', 'Plenary'], ['Inaugration', 'Inauguration'], ['3th Floor', '3rd Floor'], ['(10 floor)', '(10th Floor)'],
-    ['RnD Block', 'R&D Block'], ['Johannesberg', 'Johannesburg'], ['Multipourpose', 'Multipurpose'], ['Asinusoidal', 'A sinusoidal']];
+    ['RnD Block', 'R&D Block'], ['Johannesberg', 'Johannesburg'], ['Multipourpose', 'Multipurpose'], ['Asinusoidal', 'A sinusoidal'],
+    ['Planary', 'Plenary'], ['Presntation', 'Presentation'], ['Gound floor', 'Ground Floor'], ['Professsor', 'Professor'], ['Phillipines', 'Philippines'],
+    ['ofAdvanced', 'of Advanced'], ['Dr Yosuf, Nasser Said Al Husaini', 'Dr Yosuf Nasser Said Al Husaini']];
   function clean(s) {
     s = String(s == null ? '' : s).replace(/[ \t]+/g, ' ').trim();
     FIXES.forEach(([a, b]) => { s = s.split(a).join(b); });
@@ -67,11 +69,12 @@
 
   const toMin = (h, m, mer) => { if (mer === 'PM' && h !== 12) h += 12; if (mer === 'AM' && h === 12) h = 0; return h * 60 + m; };
 
-  // "11:30AM to 12:00 noon", "12:00 - 12:45", "07:30 PM Onwards" → [start, end?] in minutes
+  // "11:30AM to 12:00 noon", "12:00 - 12:45", "07:30 PM Onwards", "12: 15PM" → [start, end?] in minutes
   function parseTime(raw, prevEnd) {
-    const s = raw.toUpperCase().replace(/\./g, ':').replace(/NOON/g, 'PM');
-    const parts = []; const re = /(\d{1,2}):(\d{2})\s*(AM|PM)?/g; let m;
-    while ((m = re.exec(s)) && parts.length < 2) parts.push([+m[1], +m[2], m[3] || '']);
+    const s = raw.toUpperCase().replace(/\./g, ':');
+    const parts = []; const re = /(\d{1,2})\s*:\s*(\d{2})\s*(AM|PM|NOON)?/g; let m;
+    // "noon" only means PM on a 12 o'clock time; "11:45 Noon" is a slip for 11:45 AM
+    while ((m = re.exec(s)) && parts.length < 2) parts.push([+m[1], +m[2], m[3] === 'NOON' ? (+m[1] === 12 ? 'PM' : 'AM') : (m[3] || '')]);
     if (!parts.length) return null;
     let out = parts.map(([h, mm, mer], i) => {
       if (!mer) {
@@ -82,7 +85,8 @@
       return toMin(h, mm, mer);
     });
     out = out.map(x => (x < 60 ? x + 720 : x));        // "12:00 AM" in a daytime programme is noon
-    if (out.length === 2 && out[1] < out[0]) out[1] += 720;
+    // ends before it starts: "11:50 PM to 1:10 PM" is a slip for 11:50 AM; "11:00 to 1:00" runs past noon
+    if (out.length === 2 && out[1] < out[0]) { if (out[0] >= 720 && out[0] - 720 < out[1]) out[0] -= 720; else out[1] += 720; }
     if (prevEnd != null && out[0] + 720 <= prevEnd + 60 && out[0] < 720) out = out.map(x => x + 720);
     return out;
   }
@@ -96,31 +100,44 @@
     if (l.split(' ').includes('tea')) return 'break';
     if (l.startsWith('lunch') || l.startsWith('gala dinner') || l.startsWith('dinner')) return 'meal';
     if (l.startsWith('cultural')) return 'cultural';
-    if (l.startsWith('oral presentation') || l.startsWith('poster')) return 'presentations';
+    if (/^(?:oral|paper) presentation/.test(l) || l.startsWith('poster')) return 'presentations';
     return 'talk';
   }
 
   const AFFIL = /\s(?=(?:The |Monash|Kyoto|Foundation|Jean Rouxel|Scientific Researcher|University|Universiti|Universit|Universidad|Institut|Indian|National|IISER|IIT|Bharathiar|Lancaster|Keele|James Cook|RMIT|Ain Shams|Shinshu|Nanyang|King Fahd|Sultan|IIUM|Gdansk|Waterloo|Ariel|Nazarbayev|Brown|Lund|Griffith|McGill|Yamagata)\b)/;
   // "1 Prof. Raman Singh Monash University, Australia" → name, affiliation
   function splitSpeaker(line) {
-    line = line.replace(/^\d+\s+/, '').trim().replace(/\.$/, '');
+    line = line.replace(/^\d+\s+/, '').trim().replace(/\.$/, '').replace(/^((?:Dr|Prof)\.?)\s+\1\s+/i, '$1 ');
     const m = AFFIL.exec(line); const c = line.indexOf(',');
     let name = line, aff = '';
     if (m && (c === -1 || m.index < c)) { name = line.slice(0, m.index); aff = line.slice(m.index); }
     else if (c !== -1) { name = line.slice(0, c); aff = line.slice(c + 1); }
-    aff = aff.replace(/^[\s,]+|[\s,]+$/g, '').replace(/^Scientific Researcher\s+/, 'Scientific Researcher, ');
-    return { name: name.replace(/^[\s,]+|[\s,]+$/g, ''), aff };
+    name = name.replace(/^[\s,]+|[\s,]+$/g, '');
+    const role = /\s+((?:Associate |Assistant )?Professor|Director|Dean)$/i.exec(name);
+    if (role) { name = name.slice(0, role.index); aff = role[1] + (aff ? ', ' + aff : ''); }
+    aff = tidyAff(aff.replace(/^[\s,]+|[\s,]+$/g, '').replace(/^Scientific Researcher\s+/, 'Scientific Researcher, '));
+    return { name, aff };
   }
+  // " ,KK Consultancy" → ", KK Consultancy"; "WENZHOU-KEAN UNIVERSITY, CHINA" → "Wenzhou-Kean University, China"
+  function tidyAff(a) {
+    a = a.replace(/\s+,\s*/g, ', ').replace(/\s{2,}/g, ' ');
+    if (/[A-Z]{4}/.test(a) && a === a.toUpperCase()) a = a.toLowerCase().replace(/(^|[\s(-])([a-z])/g, (m, p, c) => p + c.toUpperCase());
+    return a;
+  }
+  // a tab or a wide gap in the sheet separates name and affiliation, like a comma
+  const speakerLine = raw => clean(String(raw).replace(/\t+|\s{3,}/g, ', '));
+  // a title wrapped over several lines: join them, mending "Human- / Centered" into "Human-Centered"
+  const joinLines = ls => ls.reduce((acc, l) => (!acc ? l : /\w-$/.test(acc) ? acc + l : acc + ' ' + l), '');
 
   function sessionOf(text) {
     const m = /^(.*?)\s*\[Chairperson:\s*(.*?)\]\s*$/.exec(text);
     let title = (m ? m[1] : text).replace(/\s+/g, ' ').trim();
-    title = title.replace(/^Plenary Talks Session (\d+)/, 'Plenary Talks · Session $1')
-      .replace(/^Invited Talks? Session (\d+)/, 'Invited Talks · Session $1')
+    title = title.replace(/\bTalk Session\b/, 'Talks Session').replace(/^(.+?) Session (\d+)$/, '$1 · Session $2')
       .replace(/^Oral Presentations? (\d+)$/, 'Oral Presentations · Session $1');
     return { type: 'session', title, chair: m ? m[2].trim() : '' };
   }
 
+  const ONLINE = /\s*\((?:online|virtual)\)\s*/i;
   const CHAIR = /^Chair(?:person)?\s*:\s*(.+)$/i;
   // "Chief Guest: ...", "Guest of Honor: ...": a short role, a colon, then the person
   const ROLE = /^([A-Za-z][A-Za-z .'-]{1,40}?)\s*:\s*(.+)$/;
@@ -134,15 +151,21 @@
 
   function item(timeCell, eventCell, venueCell, prevEnd) {
     const times = parseTime(timeCell, prevEnd);
-    const lines = String(eventCell || '').split('\n').map(s => s.trim()).filter(Boolean);
+    let lines = String(eventCell || '').split('\n').map(s => s.trim()).filter(Boolean);
+    const online = lines.some(l => ONLINE.test(l));
+    if (online) lines = lines.map(l => l.replace(ONLINE, ' ').trim()).filter(Boolean);
     const text = clean(lines[0] || '');
     const row = { type: 'item', kind: kindOf(text), start: times[0], end: times.length > 1 ? times[1] : null, venue: clean(venueCell) };
     if (row.kind === 'talk') {
       if (/^[A-Za-z]+\d+$/.test(text)) { row.kind = 'tba'; return row; }  // placeholders like "Dieky1"
       const special = /^(Prof\. Sabu Thomas), (International Project Collaboration)$/.exec(text);
-      const sp = special ? { name: special[1], aff: '' } : splitSpeaker(text);
+      const sp = special ? { name: special[1], aff: '' } : splitSpeaker(speakerLine(lines[0]));
+      const rest = lines.slice(1).map(clean);
+      // "Name" / "Affiliation" / "Title": with no affiliation on the name line, the next line is it
+      if (!special && !sp.aff && rest.length >= 2) sp.aff = tidyAff(rest.shift());
       row.speaker = sp.name; row.affiliation = sp.aff;
-      row.title = special ? special[2] : clean(lines[1] || '');
+      row.title = special ? special[2] : joinLines(rest);
+      if (online) row.online = true;
     } else if (row.kind === 'keynote') {
       const sp = splitSpeaker(text.replace(/^Keynote Address by\s*/i, ''));
       row.label = 'Keynote address'; row.speaker = sp.name; row.affiliation = sp.aff; row.chair = '';
@@ -167,6 +190,7 @@
       let label = text === text.toUpperCase() ? text.charAt(0) + text.slice(1).toLowerCase() : text;
       if (/^Oral Presentations \(Three/i.test(label)) { label = 'Oral presentations'; row.detail = 'Three parallel sessions, innovation pitch and thesis presentations'; }
       else if (/^Oral Presentations? \d+$/i.test(label)) label = 'Oral presentations';
+      else if (/^Paper Presentations?\s*-?\s*([IVX\d]+)$/i.test(label)) label = 'Paper presentations · Session ' + /([IVX\d]+)$/i.exec(label)[1].toUpperCase();
       else if (/^Poster presentation/i.test(label)) label = 'Poster and online presentations';
       row.label = LABELS[label] || label;
     }
@@ -192,8 +216,17 @@
       }
       if (!day || (!a && !b) || /^time$/i.test(a)) continue;
       const times = a ? parseTime(a, prevEnd) : null;
-      if (!times) { day.rows.push(sessionOf(a || b)); continue; }
+      if (!times) {
+        // a session heading is one line; a speaker entry left without a time ("10 Dr. X, Place / Title") is not on the programme yet
+        const raw = String(a ? r[0] : r[1]).trim();
+        if (/\n/.test(raw) || /^\d+\s+(?:Prof|Dr|Mr|Ms|Mrs)\b/i.test(clean(raw))) continue;
+        day.rows.push(sessionOf(a || b)); continue;
+      }
       const row = item(a, r[1], r[2], prevEnd);
+      // the same start as the talk before but ending later: the start was copied down, it begins when that one ends
+      const before = day.rows[day.rows.length - 1];
+      if (before && before.type === 'item' && before.start === row.start && before.end != null && row.end != null && row.end > before.end &&
+        ['talk', 'tba'].includes(row.kind) && ['talk', 'tba'].includes(before.kind)) row.start = before.end;
       prevEnd = row.end != null ? row.end : row.start;
       day.rows.push(row);
     }
@@ -297,7 +330,7 @@
       }
       let body;
       if (r.kind === 'talk') {
-        body = '<p class="sch-speaker">' + esc(r.speaker) + '</p>' + (r.affiliation ? '<p class="sch-aff">' + esc(r.affiliation) + '</p>' : '') +
+        body = (r.online ? '<span class="sch-tag sch-tag--online">Online</span>' : '') + '<p class="sch-speaker">' + esc(r.speaker) + '</p>' + (r.affiliation ? '<p class="sch-aff">' + esc(r.affiliation) + '</p>' : '') +
           (r.title ? '<p class="sch-title">' + esc(r.title) + '</p>' : '');
       } else if (r.kind === 'keynote') {
         body = '<p class="sch-kicker">' + icon('microphone-lines') + ' ' + esc(r.label) + '</p><p class="sch-speaker">' + esc(r.speaker) + '</p>' +
