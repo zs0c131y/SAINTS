@@ -1322,7 +1322,13 @@ a[target="_blank"]:is(.foot-a, .inline-link, .m-sublink, .fact-link):is(:hover, 
   background: linear-gradient(160deg, #e7ecf5 0%, #c6d1e6 100%); /* backdrop for cut-out portraits */
   border: 4px solid #fffdf8; box-shadow: 0 0 0 1.5px rgba(196, 154, 44, 0.75), 0 10px 22px -8px rgba(8, 19, 48, 0.45);
 }
-.fc-photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.fc-photo img { position: relative; display: block; width: 100%; height: 100%; object-fit: cover; }
+.fc-photo .fc-img-top { object-position: 50% 0; transform: scale(1.45); transform-origin: 50% 36%; } /* tall head-and-shoulders portrait: zoom in on the face */
+/* Monogram under the photo: shows while it loads and stays if it fails (main.js drops the broken img) */
+.fc-mono {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-display); font-size: 1.5rem; font-weight: 700; letter-spacing: 0.02em; color: var(--indigo-950);
+}
 .fc-by .fc-cta {
   position: absolute; top: 14px; right: 14px; display: inline-flex; align-items: center; gap: 6px;
   padding: 6px 12px 6px 14px; border-radius: 999px;

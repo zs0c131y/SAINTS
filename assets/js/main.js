@@ -205,6 +205,14 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
 
+  /* ── Footer credit photos: if a (remote) photo fails, drop it so the monogram under it shows ── */
+  document.querySelectorAll('.fc-photo img').forEach(img => {
+    const drop = () => img.remove();
+    if (img.complete && img.naturalWidth === 0 && img.getAttribute('src')) drop();
+    else img.addEventListener('error', drop, { once: true });
+  });
+
+
   /* ── 8. Countdown to conference start (hero facts + footer) ── */
   const FALLBACK = '2027-01-06T09:00:00+05:30';   // overridden by backend.js from the sheet (data-target)
   const pad = n => String(n).padStart(2, '0');
