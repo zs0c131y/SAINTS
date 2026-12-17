@@ -9,7 +9,8 @@
     "schedule": "node tools/schedule.js",
     "tracks": "node tools/tracks.js",
     "stamp": "node tools/stamp.js",
-    "netlify": "npm run build:css && npm run tracks && npm run stamp && node tools/netlify.js"
+    "counts": "node tools/counts.js",
+    "netlify": "npm run build:css && npm run tracks && npm run counts && npm run stamp && node tools/netlify.js"
   },
   "devDependencies": {
     "esbuild": "^0.28.2",

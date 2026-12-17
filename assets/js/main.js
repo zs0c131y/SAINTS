@@ -293,6 +293,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
 });
 
+/* Live counts: <span data-count-of="ID"> shows how many items the list #ID holds (tools/counts.js bakes the same number into the HTML) */
+document.querySelectorAll('[data-count-of]').forEach(function (el) {
+  var list = document.getElementById(el.getAttribute('data-count-of'));
+  if (list) el.textContent = list.querySelectorAll(':scope > li').length;
+});
+
 /* Academic partners: show ~3 rows, expand/collapse with a smooth height transition */
 (function () {
   var grid = document.getElementById('pub-academic-grid');
