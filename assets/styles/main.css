@@ -623,6 +623,13 @@ img, video, svg { max-width: 100%; }
 /* ANRF beside the RSI chip; bottom-aligned with RSI's logo, under the chip's label */
 .sponsor-group { display: flex; align-items: flex-end; gap: clamp(8px, 2vw, 20px); min-width: 0; flex: 0 1 auto; }
 .sponsor-group > * { min-width: 0; }
+/* Phones: the header has no room for RSI and ANRF, so they move to the Industry Partners grid
+   (the .pub-mobile-only cards; hidden, and so never loaded, on wider screens) */
+.pub-mobile-only { display: none; }
+@media (max-width: 639px) {
+  .top-header .sponsor-group { display: none; }
+  .pub-mobile-only { display: list-item; }
+}
 .top-header img { height: clamp(30px, 8.5vw, 64px) !important; width: auto; max-width: 100%; object-fit: contain; }
 @media (max-width: 479px) { .sponsor-label { display: none; } }
 
