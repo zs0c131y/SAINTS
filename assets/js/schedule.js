@@ -23,7 +23,10 @@
   const POLL_MS = 60000;
   const MIN_GAP = 10000;
   const TIMEOUT = 8000;
-  const CACHE_KEY = 'saints_schedule_v1';
+  // Bump when the data's shape changes (v2: presenter lists), so a copy saved by older code,
+  // which lacks the new parts, is not painted over the newer copy baked into the page.
+  const CACHE_KEY = 'saints_schedule_v2';
+  try { localStorage.removeItem('saints_schedule_v1'); } catch (e) { /* private mode */ }
 
   document.documentElement.classList.add('js-sch');
 
