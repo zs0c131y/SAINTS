@@ -14,10 +14,22 @@ const page = path.join(__dirname, '..', 'schedule.html');
 
 (async () => {
   const texts = {};
-  await Promise.all(Array.from({ length: core.MAX_TRACKS }, (_, i) => core.tabName(i + 1)).map(async name => {
-    const res = await fetch(core.csvUrl(name));
-    if (res.ok) texts[name] = await res.text();
-  }));
+  const names = Array.from({ length: core.MAX_TRACKS }, (_, i) => core.tabName(i + 1)).concat(core.extraTabNames());
+  // A few at a time with retries: Google answers a burst of requests with 429 Too Many Requests,
+  // and a tab that silently failed would be baked as missing. Any tab still failing stops the bake.
+  let next = 0;
+  const worker = async () => {
+    while (next < names.length) {
+      const name = names[next++];
+      for (let attempt = 0; ; attempt++) {
+        const res = await fetch(core.csvUrl(name)).catch(e => ({ ok: false, status: e.message }));
+        if (res.ok) { texts[name] = await res.text(); break; }
+        if (attempt >= 3) throw new Error('Could not read tab "' + name + '" (' + res.status + '); schedule.html left unchanged');
+        await new Promise(r => setTimeout(r, 1000 * (attempt + 1)));
+      }
+    }
+  };
+  await Promise.all(Array.from({ length: 4 }, worker));
   const data = core.fromCsv(texts);
   if (!data) { console.error('No schedule found in the sheet; schedule.html left unchanged'); process.exit(1); }
 
@@ -28,5 +40,7 @@ const page = path.join(__dirname, '..', 'schedule.html');
   const re = /<!-- schedule:start[\s\S]*?<!-- schedule:end -->/;
   if (!re.test(html)) { console.error('schedule.html has no schedule:start/end markers'); process.exit(1); }
   fs.writeFileSync(page, html.replace(re, () => out));
-  console.log('schedule.html updated: ' + data.tracks.length + ' tracks, ' + data.tracks.reduce((n, t) => n + t.days.length, 0) + ' day panels');
+  const ex = data.extras || [];
+  console.log('schedule.html updated: ' + data.tracks.length + ' tracks, ' + data.tracks.reduce((n, t) => n + t.days.length, 0) + ' day panels, ' +
+    ex.length + ' presenter blocks (' + ex.reduce((n, b) => n + b.entries.length, 0) + ' presenters)');
 })().catch(e => { console.error(e.message || e); process.exit(1); });

@@ -21,9 +21,24 @@
   const SHEET_ID = '1pYibZmDpc9_yK0W0gWH2tROFcEnanRk1fmpLicfGVo4';
   const MAX_TRACKS = 8;
   // headers=0 stops Google from merging the first rows into a header line
-  const csvUrl = name => 'https://docs.google.com/spreadsheets/d/' + SHEET_ID +
-    '/gviz/tq?tqx=out:csv&headers=0&sheet=' + encodeURIComponent(name);
+  // tq: an optional gviz query, e.g. 'limit 1' to read just a tab's first row
+  const csvUrl = (name, tq) => 'https://docs.google.com/spreadsheets/d/' + SHEET_ID +
+    '/gviz/tq?tqx=out:csv&headers=0&sheet=' + encodeURIComponent(name) + (tq ? '&tq=' + encodeURIComponent(tq) : '');
   const tabName = n => 'Track ' + n;
+
+  // Presenter lists kept in their own tabs, hung off the track programmes. Tracks 3 and 4 have no
+  // tabs yet: their presentation slots say "to be announced" until a tab with one of these names
+  // appears. Google matches tab names whatever the case, but spaces must be exact, so a stray
+  // space before or after a name (" Oral Presentation Track 2", "Thesis Pitch ") is tried too.
+  const EXTRA_TABS = [1, 2, 3, 4].map(n => ({ name: 'Oral Presentation Track ' + n, kind: 'oral', tracks: [n] })).concat([
+    { name: 'Poster Presentation Track 1 and 2', kind: 'poster', tracks: [1, 2] },
+    { name: 'Poster Presentation Track 3 and 4', kind: 'poster', tracks: [3, 4] },
+    { name: 'Online Track 1 & 2', kind: 'online', tracks: [1, 2] },
+    { name: 'Online Track 3 & 4', kind: 'online', tracks: [3, 4] },
+    { name: 'Thesis Pitch', kind: 'thesis', tracks: null },             // null: every track
+  ]);
+  const variants = name => [name, ' ' + name, name + ' '];
+  const extraTabNames = () => EXTRA_TABS.flatMap(t => variants(t.name));
 
   // Same wording as TRACKS_FALLBACK in assets/js/backend.js
   const THEMES = {
@@ -60,7 +75,8 @@
   const FIXES = [['Planery', 'Plenary'], ['Inaugration', 'Inauguration'], ['3th Floor', '3rd Floor'], ['(10 floor)', '(10th Floor)'],
     ['RnD Block', 'R&D Block'], ['Johannesberg', 'Johannesburg'], ['Multipourpose', 'Multipurpose'], ['Asinusoidal', 'A sinusoidal'],
     ['Planary', 'Plenary'], ['Presntation', 'Presentation'], ['Gound floor', 'Ground Floor'], ['Professsor', 'Professor'], ['Phillipines', 'Philippines'],
-    ['ofAdvanced', 'of Advanced'], ['Dr Yosuf, Nasser Said Al Husaini', 'Dr Yosuf Nasser Said Al Husaini']];
+    ['ofAdvanced', 'of Advanced'], ['Dr Yosuf, Nasser Said Al Husaini', 'Dr Yosuf Nasser Said Al Husaini'],
+    ['4rd Floor', '4th Floor'], ['R and D Block', 'R&D Block'], ['R & D Block', 'R&D Block']];
   function clean(s) {
     s = String(s == null ? '' : s).replace(/[ \t]+/g, ' ').trim();
     FIXES.forEach(([a, b]) => { s = s.split(a).join(b); });
@@ -120,7 +136,7 @@
   }
   // " ,KK Consultancy" → ", KK Consultancy"; "WENZHOU-KEAN UNIVERSITY, CHINA" → "Wenzhou-Kean University, China"
   function tidyAff(a) {
-    a = a.replace(/\s+,\s*/g, ', ').replace(/\s{2,}/g, ' ');
+    a = a.replace(/\s+,\s*/g, ', ').replace(/,(?=[^\s\d])/g, ', ').replace(/\s{2,}/g, ' ');
     if (/[A-Z]{4}/.test(a) && a === a.toUpperCase()) a = a.toLowerCase().replace(/(^|[\s(-])([a-z])/g, (m, p, c) => p + c.toUpperCase());
     return a;
   }
@@ -256,8 +272,100 @@
     return { start, tracks: tracks.map(t => ({ id: t.id, days: t.days })) };
   }
 
-  // { "Track 1": csvText, ... } → data. Tabs that came back as a copy of Track 1 do not exist
-  // (gviz answers a missing tab with the first one).
+  /* ── Presenter tabs (oral, poster, online, thesis pitch) ── */
+  const CODE = /^(?:OP|PP|TP|IP)\s*-?\s*\d+$/i;
+  const KIND_TITLE = { oral: 'Oral presentations', poster: 'Poster presentations', online: 'Online talks', thesis: 'Thesis pitch presentations' };
+  // "SREELAKSHMI DILEEP" → "Sreelakshmi Dileep"; mixed case is left alone
+  const nameCase = s => (/[A-Z]{3}/.test(s) && s === s.toUpperCase() ? s.toLowerCase().replace(/(^|[\s.(-])([a-z])/g, (m, p, c) => p + c.toUpperCase()) : s);
+  // "Oral Presentations · Session 1" → "Oral presentations · Session 1"
+  const sentence = t => t.split(' · ').map((x, i) => (i ? x : x.charAt(0).toUpperCase() + x.slice(1).toLowerCase())).join(' · ');
+  // an all-caps paper title reads as shouting: "A FACILE ... SYNTHESIS" → "A facile ... synthesis"
+  const titleCase = t => (t.length > 24 && /[A-Z]{4}/.test(t) && t === t.toUpperCase() ? t.charAt(0) + t.slice(1).toLowerCase() : t);
+  const venueOf = v => clean(String(v || '').replace(/\s*\n\s*/g, ' ')).replace(/[,\s]+$/, '');
+
+  // CSV rows of one presenter tab → blocks: one per session heading, each { date, title, chair, tracks, venue, start, end, entries, open }.
+  // Days go by the date in the "Day N: 07 January ..." row (the N and the year are not reliable there);
+  // a time range on that row ("2:00 to 4:00 PM") is the block's time when its rows have none.
+  // Two row layouts: "time? | OP1 | name | affiliation | title | venue", or, as in the track tabs,
+  // "time | name, affiliation <newline> title | venue". A code with no name is a slot still open.
+  function parseExtra(rows, spec) {
+    const blocks = []; let date = null, span = null, b = null, prevEnd = null;
+    const block = heading => {
+      const s = heading ? sessionOf(heading) : { title: KIND_TITLE[spec.kind], chair: '' };
+      let title = s.title, tracks = spec.tracks;
+      const tm = /\s*\bTrack\s*-?\s*(\d+)\b/i.exec(title);
+      if (tm) { tracks = [+tm[1]]; title = title.replace(tm[0], '').trim(); }
+      title = sentence(title || KIND_TITLE[spec.kind]);
+      if (spec.kind === 'online' && !/^online/i.test(title)) title = 'Online ' + title.charAt(0).toLowerCase() + title.slice(1);
+      b = { date, span, title, chair: s.chair, tracks, venue: '', start: null, end: null, entries: [], open: 0 };
+      blocks.push(b); prevEnd = null;
+      return b;
+    };
+    const timed = times => {
+      if (!times) return;
+      const end = times[1] != null ? times[1] : times[0];
+      prevEnd = end;
+      b.start = b.start == null ? times[0] : Math.min(b.start, times[0]);
+      b.end = b.end == null ? end : Math.max(b.end, end);
+    };
+    for (const r of rows) {
+      const cells = r.map(c => String(c == null ? '' : c));
+      if (!cells.some(c => c.trim())) continue;
+      const a = clean(cells[0]);
+      const dm = /^Day\s*\d+\s*:?\s*(\d{1,2})\s+([A-Za-z]+)/i.exec(a);
+      if (dm) {
+        const mi = MONTHS.indexOf(dm[2].toLowerCase());
+        date = mi < 0 ? null : { d: +dm[1], m: mi };
+        const tr = /(\d{1,2}[:.]\d{2})\s*(AM|PM)?\s*(?:to|-|–)\s*(\d{1,2}[:.]\d{2})\s*(AM|PM)?/i.exec(a.slice(dm[0].length));
+        span = tr ? parseTime(tr[0]) : null; b = null;
+        continue;
+      }
+      if (!date || /^time$/i.test(a)) continue;
+      const ci = cells.slice(0, 2).findIndex(c => CODE.test(c.trim()));
+      if (ci >= 0) {
+        if (!b) block('');
+        const f = cells.slice(ci + 1).map(c => clean(c.replace(/\s*\n\s*/g, ' ')));
+        const times = ci > 0 && a ? parseTime(a, prevEnd) : null;
+        timed(times);
+        const venue = venueOf(cells[ci + 4]);
+        if (venue && !b.venue) b.venue = venue;
+        const name = nameCase(f[0]);
+        if (!name) { b.open++; continue; }
+        b.entries.push({ code: cells[ci].replace(/[\s-]/g, '').toUpperCase(), start: times ? times[0] : null,
+          name, aff: tidyAff(f[1] || ''), title: titleCase(f[2] || '') });
+        continue;
+      }
+      const times = a ? parseTime(a, prevEnd) : null;
+      if (!times) {
+        if (a && !cells.slice(1).some(c => c.trim())) { block(a); continue; }   // a session heading
+        if (!a && cells[1].trim()) {                                             // a speaker with no time yet
+          if (!b) block('');
+          const lines = cells[1].split('\n').map(x => x.trim()).filter(Boolean);
+          const sp = splitSpeaker(speakerLine(lines[0]));
+          b.entries.push({ code: '', start: null, name: sp.name, aff: sp.aff, title: joinLines(lines.slice(1).map(clean)) });
+        }
+        continue;
+      }
+      if (!b) block('');
+      const row = item(a, cells[1], cells[2], prevEnd);
+      timed(times);
+      if (row.venue && !b.venue) b.venue = venueOf(cells[2]);
+      if (row.kind === 'talk') b.entries.push({ code: '', start: row.start, name: row.speaker, aff: row.affiliation, title: row.title, online: spec.kind === 'online' || undefined });
+      else if (row.kind === 'tba') b.open++;
+    }
+    blocks.forEach(x => { if (x.start == null && x.span) { x.start = x.span[0]; x.end = x.span[1] != null ? x.span[1] : null; } });
+    return blocks.filter(x => x.date && (x.entries.length || x.open));
+  }
+
+  // { d: 7, m: 0 } → conference day number (6 Jan 2027 is day 1); the sheet's year is ignored
+  function dayOfDate(start, date) {
+    const y = +start.slice(0, 4);
+    const n = Math.round((Date.UTC(y, date.m, date.d) - Date.UTC(y, +start.slice(5, 7) - 1, +start.slice(8, 10))) / 864e5) + 1;
+    return n >= 1 && n <= 14 ? n : null;
+  }
+
+  // { "Track 1": csvText, "Oral Presentation Track 1": csvText, ... } → data. Tabs that came back as a
+  // copy of Track 1 do not exist (gviz answers a missing tab with the first one).
   function fromCsv(texts) {
     const first = texts[tabName(1)];
     const tracks = [];
@@ -267,7 +375,21 @@
       const tr = parseTrack(parseCSV(t), n);
       if (tr.days.length) tracks.push(tr);
     }
-    return tracks.length ? finish(tracks) : null;
+    if (!tracks.length) return null;
+    const data = finish(tracks);
+    const extras = [];
+    EXTRA_TABS.forEach(spec => {
+      const name = variants(spec.name).find(v => texts[v] && texts[v] !== first);
+      if (!name) return;
+      parseExtra(parseCSV(texts[name]), spec).forEach(x => {
+        const day = dayOfDate(data.start, x.date);
+        if (!day) return;
+        extras.push({ kind: spec.kind, day, tracks: x.tracks ? x.tracks.map(String) : null, title: x.title, chair: x.chair, venue: x.venue,
+          start: x.start, end: x.end, entries: x.entries, open: x.open });
+      });
+    });
+    if (extras.length) data.extras = extras;
+    return data;
   }
 
   /* ── Render ──────────────────────────────────────────── */
@@ -275,7 +397,8 @@
   const pad = n => String(n).padStart(2, '0');
   const clock = m => ((Math.floor(m / 60) + 11) % 12 + 1) + ':' + pad(m % 60);
   const mer = m => (m >= 720 ? 'PM' : 'AM');
-  const icon = name => '<i class="fa-solid fa-' + name + '" aria-hidden="true"></i>';
+  // assets/styles/fa-subset.css holds only the icons the site uses; calendar is in the regular style only
+  const icon = (name, style) => '<i class="fa-' + (style || 'solid') + ' fa-' + name + '" aria-hidden="true"></i>';
   const SHARED_KINDS = ['registration', 'ceremony', 'keynote', 'presentations', 'cultural'];
 
   function dayInfo(start, n) {
@@ -287,6 +410,7 @@
 
   function render(data) {
     const { tracks, start } = data;
+    const extras = data.extras || [];
     const dayNums = Array.from(new Set(tracks.flatMap(t => t.days.map(d => d.day)))).sort((a, b) => a - b);
     const D = {}; dayNums.forEach(n => { D[n] = dayInfo(start, n); });
     const iso = (day, m) => D[day].iso + 'T' + pad(Math.floor(m / 60)) + ':' + pad(m % 60) + '+05:30';
@@ -345,12 +469,56 @@
         body = '<p class="sch-label">Speakers to be announced</p><p class="sch-aff">' + (r.count === 1 ? 'One talk' : r.count + ' talks') + '</p>';
       } else {
         body = '<p class="sch-label">' + esc(r.label) + '</p>' + (r.detail ? '<p class="sch-aff">' + esc(r.detail) + '</p>' : '') + chairLine(r.chair);
+        if (r.kind === 'presentations') body += r.blocks ? presHtml(day, r) : '<p class="sch-pres-tba">' + icon('calendar', 'regular') + ' List of presenters to be announced</p>';
       }
-      return '<li class="sch-item sch-item--' + r.kind + (r.guests && r.guests.length ? ' has-guests' : '') + (sh ? ' is-shared' : '') + '" ' + attrs + '>' + timeCell(day, r) + '<div class="sch-body">' +
-        (sh ? '<span class="sch-tag">All tracks</span>' : '') + body + venue + '</div></li>';
+      const all = sh || r.allTracks;
+      return '<li class="sch-item sch-item--' + r.kind + (r.guests && r.guests.length ? ' has-guests' : '') + (all ? ' is-shared' : '') + '" ' + attrs + '>' + timeCell(day, r) + '<div class="sch-body">' +
+        (all ? '<span class="sch-tag">All tracks</span>' : '') + body + venue + '</div></li>';
+    }
+
+    // The presenter lists under a presentations slot: one collapsible list per session/room
+    const noun = (b, n) => n + ' ' + (b.kind === 'online' ? 'talk' : 'presentation') + (n === 1 ? '' : 's');
+    const span = (s, e) => clock(s) + ' ' + mer(s) + (e != null ? '–' + clock(e) + ' ' + mer(e) : '');
+    function presHtml(day, host) {
+      return '<div class="sch-pres-list">' + host.blocks.map(b => {
+        const meta = [];
+        if (b.venue && b.venue !== host.venue) meta.push(icon('location-dot') + '<span>' + esc(b.venue) + '</span>');
+        if (b.start != null && (b.start !== host.start || b.end !== host.end)) meta.push(icon('calendar', 'regular') + '<span>' + span(b.start, b.end) + '</span>');
+        const head = '<span class="sch-pres-t">' + esc(host.solo ? (b.kind === 'online' ? 'Speakers' : 'Presenters') : b.title) + '</span>' +
+          (meta.length ? '<span class="sch-pres-m">' + meta.map(m => '<span>' + m + '</span>').join('') + '</span>' : '');
+        if (!b.entries.length) {
+          return '<div class="sch-pres is-tba"><div class="sch-pres-s">' + head + '<span class="sch-pres-n">To be announced</span></div></div>';
+        }
+        const items = b.entries.map(e => '<li><span class="sch-p-k">' + (e.code ? '<b>' + esc(e.code) + '</b>' : '') +
+          (e.start != null ? '<time datetime="' + iso(day, e.start) + '">' + clock(e.start) + ' ' + mer(e.start) + '</time>' : '') + '</span>' +
+          '<span class="sch-p-b"><span class="sch-p-name">' + esc(e.name) + '</span>' + (e.aff ? '<span class="sch-p-aff">' + esc(e.aff) + '</span>' : '') +
+          (e.title ? '<span class="sch-p-title">' + esc(e.title) + '</span>' : '') + '</span></li>').join('');
+        return '<details class="sch-pres"><summary class="sch-pres-s">' + head + '<span class="sch-pres-n">' + noun(b, b.entries.length) +
+          icon('chevron-down') + '</span></summary>' + (b.chair ? chairLine(b.chair) : '') + '<ol class="sch-pres-items">' + items + '</ol>' +
+          (b.open ? '<p class="sch-pres-more">' + b.open + ' more ' + (b.open === 1 ? 'slot' : 'slots') + ' to be announced</p>' : '') + '</details>';
+      }).join('') + '</div>';
+    }
+
+    // Presenter blocks for one track's day: each joins the presentations slot it overlaps most;
+    // the rest (online talks, thesis pitches at other times) become "Parallel sessions" at the end.
+    function placeExtras(track, day) {
+      const rows = day.rows.map(r => (r.type === 'item' ? Object.assign({}, r) : r));
+      const mine = extras.filter(b => b.day === day.day && (!b.tracks || b.tracks.includes(track.id)));
+      const parallel = [];
+      mine.forEach(b => {
+        let best = null, most = 0;
+        rows.forEach(r => {
+          if (r.type !== 'item' || r.kind !== 'presentations') return;
+          const ov = b.start == null ? 1 : Math.min(b.end != null ? b.end : b.start + 60, r.end != null ? r.end : r.start + 60) - Math.max(b.start, r.start);
+          if (ov > most) { most = ov; best = r; }
+        });
+        if (best) (best.blocks = best.blocks || []).push(b); else if (b.start != null) parallel.push(b);
+      });
+      return { rows, parallel: parallel.sort((x, y) => x.start - y.start), count: mine.reduce((n, b) => n + b.entries.length, 0) };
     }
 
     function panel(track, day, on) {
+      const placed = placeExtras(track, day);
       const items = day.rows.filter(r => r.type === 'item');
       const talks = items.filter(r => r.kind === 'talk').length;
       const tbas = items.filter(r => r.kind === 'tba').length;
@@ -358,7 +526,7 @@
       items.forEach(r => { if ((r.kind === 'talk' || r.kind === 'tba') && r.venue) counts[r.venue] = (counts[r.venue] || 0) + 1; });
       const hall = Object.keys(counts).sort((a, b) => counts[b] - counts[a])[0] || '';
       let list = '';
-      group(day.rows).forEach(g => {
+      group(placed.rows).forEach(g => {
         let sv = '';
         if (g.session) {
           const vs = Array.from(new Set(g.items.filter(i => i.kind !== 'break' && i.kind !== 'meal').map(i => i.venue).filter(Boolean)));
@@ -367,12 +535,18 @@
         }
         list += g.items.map(i => itemHtml(day.day, i, sv)).join('');
       });
+      if (placed.parallel.length) {
+        list += '<li class="sch-session"><h3>Parallel sessions</h3><p class="sch-aff">Alongside the track programme</p></li>' +
+          placed.parallel.map(b => itemHtml(day.day, { type: 'item', kind: 'presentations', start: b.start, end: b.end, venue: b.venue, label: b.title,
+            chair: b.chair, blocks: [b], solo: true, allTracks: !b.tracks }, '')).join('');
+      }
       const id = 'd' + day.day + '-t' + track.id;
       return '<article class="sch-panel' + (on ? ' is-on' : '') + '" id="' + id + '" data-sch-panel="' + day.day + '-' + track.id + '" aria-labelledby="' + id + '-h">' +
         '<header class="sch-head"><p class="sch-when">Day ' + day.day + ' &middot; ' + D[day.day].long + '</p>' +
         '<h2 class="sch-h" id="' + id + '-h"><span>Track ' + esc(track.id) + '</span>' + esc(theme(track.id) || 'Track ' + track.id) + '</h2>' +
         '<ul class="sch-meta">' + (hall ? '<li>' + icon('location-dot') + '<span>Track hall: ' + esc(hall) + '</span></li>' : '') +
-        '<li>' + icon('microphone-lines') + '<span>' + talks + (talks === 1 ? ' talk' : ' talks') + (tbas ? ' &middot; ' + tbas + ' to be announced' : '') + '</span></li></ul></header>' +
+        '<li>' + icon('microphone-lines') + '<span>' + talks + (talks === 1 ? ' talk' : ' talks') + (tbas ? ' &middot; ' + tbas + ' to be announced' : '') + '</span></li>' +
+        (placed.count ? '<li>' + icon('chalkboard') + '<span>' + placed.count + (placed.count === 1 ? ' presentation' : ' presentations') + '</span></li>' : '') + '</ul></header>' +
         '<ol class="sch-list">' + list + '</ol></article>';
     }
 
@@ -392,5 +566,5 @@
       '</div></section>';
   }
 
-  return { SHEET_ID, MAX_TRACKS, csvUrl, tabName, parseCSV, parseTrack, fromCsv, render };
+  return { SHEET_ID, MAX_TRACKS, csvUrl, tabName, extraTabNames, parseCSV, parseTrack, fromCsv, render };
 });

@@ -1530,6 +1530,47 @@ body:has(#main-header:not(.is-collapsed)) .sch-bar { top: calc(var(--collapse-y)
 .sch-tag { float: right; margin: 0 0 6px 12px; padding: 4px 9px; border-radius: 999px; background: var(--indigo-50); color: var(--indigo-700);
            font-size: 10.5px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; }
 .sch-item.is-shared .sch-body { border-left: 3px solid var(--amber-500); }
+/* Presenter lists (oral, poster, online, thesis pitch tabs) under a presentations slot */
+.sch-pres-list { display: grid; gap: 8px; margin-top: 14px; clear: both; }
+.sch-pres { border: 1px solid #e5e2d8; border-radius: 12px; background: #fbfaf6; }
+.sch-pres-s { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; padding: 11px 14px; list-style: none; cursor: pointer; border-radius: 12px; }
+.sch-pres-s::-webkit-details-marker { display: none; }
+.sch-pres-s:hover { background: #f4f1e8; }
+.sch-pres-s:focus-visible { outline: 2px solid var(--amber-500); outline-offset: 2px; }
+.sch-pres-t { font-weight: 700; font-size: 14.5px; color: var(--indigo-950); }
+.sch-pres-m { display: flex; flex-wrap: wrap; gap: 2px 14px; flex: 1 1 260px; min-width: 0; font-size: 13px; color: #6b7280; }
+.sch-pres-m > span { display: inline-flex; align-items: baseline; gap: 6px; min-width: 0; }
+.sch-pres-m i { font-size: 11px; color: var(--amber-600); }
+.sch-pres-n { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; padding: 3px 10px; border-radius: 999px; background: var(--indigo-50);
+  color: var(--indigo-700); font-size: 12px; font-weight: 700; white-space: nowrap; }
+.sch-pres-n i { font-size: 10px; transition: transform 0.25s var(--ease-out); }
+.sch-pres[open] .sch-pres-n i { transform: rotate(180deg); }
+.sch-pres[open] .sch-pres-s { border-bottom: 1px solid #ece8dc; border-radius: 12px 12px 0 0; }
+.sch-pres.is-tba { border-style: dashed; background: transparent; }
+.sch-pres.is-tba .sch-pres-s { cursor: default; }
+.sch-pres.is-tba .sch-pres-s:hover { background: none; }
+.sch-pres.is-tba .sch-pres-n { background: transparent; color: #8a8577; font-weight: 600; }
+.sch-pres > .sch-chair { margin: 10px 14px 0; }
+.sch-pres-items { list-style: none; display: grid; padding: 4px 14px 8px; }
+.sch-pres-items li { display: grid; grid-template-columns: 74px minmax(0, 1fr); gap: 14px; padding: 10px 0; border-top: 1px solid #efece4; }
+.sch-pres-items li:first-child { border-top: 0; }
+.sch-p-k { display: flex; flex-direction: column; gap: 2px; font-variant-numeric: tabular-nums; }
+.sch-p-k b { font-size: 12px; font-weight: 700; letter-spacing: 0.04em; color: var(--amber-600); }
+.sch-p-k time { font-size: 12.5px; color: #6b7280; white-space: nowrap; }
+.sch-p-b { display: flex; flex-direction: column; min-width: 0; }
+.sch-p-name { font-weight: 700; font-size: 14.5px; color: var(--indigo-950); }
+.sch-p-aff { font-size: 13px; line-height: 1.45; color: #6b7280; }
+.sch-p-title { margin-top: 4px; font-size: 14px; line-height: 1.5; color: #1f2937; }
+.sch-pres-more { padding: 0 14px 12px 102px; font-size: 13px; color: #8a8577; }
+.sch-pres-tba { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 13.5px; color: var(--indigo-600); }
+.sch-pres-tba i { font-size: 12px; color: var(--amber-600); }
+@media (max-width: 639px) {
+  .sch-pres-items li { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .sch-p-k { flex-direction: row; gap: 10px; align-items: baseline; }
+  .sch-pres-more { padding-left: 14px; }
+  .sch-pres-n { margin-left: 0; }
+}
+
 .sch-tag--online { background: #fdf3dc; color: #8a6516; }
 
 /* Keynote: the one dark card */

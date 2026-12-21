@@ -134,13 +134,32 @@
   setInterval(markNow, 60000);
 
   /* ── Live data ─────────────────────────────────────── */
-  async function getTab(name) {
+  async function getTab(name, tq) {
     const ctl = 'AbortController' in window ? new AbortController() : null;
     const timer = ctl && setTimeout(() => ctl.abort(), TIMEOUT);
     try {
-      const res = await fetch(core.csvUrl(name), { cache: 'no-store', signal: ctl && ctl.signal });
-      return res.ok ? await res.text() : null;
+      const res = await fetch(core.csvUrl(name, tq), { cache: 'no-store', signal: ctl && ctl.signal });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return await res.text();
     } finally { if (timer) clearTimeout(timer); }
+  }
+  // Several tabs, a few at a time with retries: Google answers a burst of sheet requests with
+  // 429 Too Many Requests. Rejects if a tab still can't be read, so nothing half-loaded is shown.
+  async function getTabs(names, tq) {
+    const out = new Array(names.length); let next = 0;
+    async function worker() {
+      while (next < names.length) {
+        const i = next++;
+        for (let attempt = 0; ; attempt++) {
+          try { out[i] = await getTab(names[i], tq); break; } catch (e) {
+            if (attempt >= 2) throw e;
+            await new Promise(r => setTimeout(r, 800 * (attempt + 1)));
+          }
+        }
+      }
+    }
+    await Promise.all(Array.from({ length: Math.min(6, names.length) }, worker));
+    return out;
   }
 
   let lastFetch = 0, busy = false, failures = 0, timer = null;
@@ -161,6 +180,13 @@
         if (last && last !== texts[core.tabName(1)]) want++;
       }
       if (texts[core.tabName(1)] == null) throw new Error('sheet unreachable');
+      // Presenter tabs (oral, poster, online, thesis pitch): read just the first row of every name they
+      // may have, then fetch in full only those that exist (a missing tab answers with Track 1's row).
+      const extra = core.extraTabNames();
+      const probes = await getTabs([core.tabName(1)].concat(extra), 'limit 1');
+      const found = extra.filter((n, i) => probes[i + 1] !== probes[0]);
+      const full = await getTabs(found);
+      found.forEach((n, i) => { texts[n] = full[i]; });
       const data = core.fromCsv(texts);
       if (!data) throw new Error('no schedule in sheet');
       store.set({ t: Date.now(), data });
