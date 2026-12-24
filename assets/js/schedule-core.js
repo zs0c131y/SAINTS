@@ -76,7 +76,7 @@
     ['RnD Block', 'R&D Block'], ['Johannesberg', 'Johannesburg'], ['Multipourpose', 'Multipurpose'], ['Asinusoidal', 'A sinusoidal'],
     ['Planary', 'Plenary'], ['Presntation', 'Presentation'], ['Gound floor', 'Ground Floor'], ['Professsor', 'Professor'], ['Phillipines', 'Philippines'],
     ['ofAdvanced', 'of Advanced'], ['Dr Yosuf, Nasser Said Al Husaini', 'Dr Yosuf Nasser Said Al Husaini'],
-    ['4rd Floor', '4th Floor'], ['R and D Block', 'R&D Block'], ['R & D Block', 'R&D Block']];
+    ['4rd Floor', '4th Floor'], ['R and D Block', 'R&D Block'], ['R & D Block', 'R&D Block'], ['SEMINAR HALL', 'Seminar Hall']];
   function clean(s) {
     s = String(s == null ? '' : s).replace(/[ \t]+/g, ' ').trim();
     FIXES.forEach(([a, b]) => { s = s.split(a).join(b); });
@@ -136,7 +136,7 @@
   }
   // " ,KK Consultancy" → ", KK Consultancy"; "WENZHOU-KEAN UNIVERSITY, CHINA" → "Wenzhou-Kean University, China"
   function tidyAff(a) {
-    a = a.replace(/\s+,\s*/g, ', ').replace(/,(?=[^\s\d])/g, ', ').replace(/\s{2,}/g, ' ');
+    a = a.replace(/\s+,\s*/g, ', ').replace(/,(?=[^\s\d])/g, ', ').replace(/([a-z])\(/gi, '$1 (').replace(/\(\s+/g, '(').replace(/\s+\)/g, ')').replace(/\s{2,}/g, ' ');
     if (/[A-Z]{4}/.test(a) && a === a.toUpperCase()) a = a.toLowerCase().replace(/(^|[\s(-])([a-z])/g, (m, p, c) => p + c.toUpperCase());
     return a;
   }
@@ -273,10 +273,13 @@
   }
 
   /* ── Presenter tabs (oral, poster, online, thesis pitch) ── */
-  const CODE = /^(?:OP|PP|TP|IP)\s*-?\s*\d+$/i;
+  // "OP1", "PP 12", and Track 3's "OP-T3-001"
+  const CODE = /^(?:OP|PP|TP|IP)(?:\s*-?\s*T\d+)?\s*-?\s*\d+$/i;
   const KIND_TITLE = { oral: 'Oral presentations', poster: 'Poster presentations', online: 'Online talks', thesis: 'Thesis pitch presentations' };
-  // "SREELAKSHMI DILEEP" → "Sreelakshmi Dileep"; mixed case is left alone
-  const nameCase = s => (/[A-Z]{3}/.test(s) && s === s.toUpperCase() ? s.toLowerCase().replace(/(^|[\s.(-])([a-z])/g, (m, p, c) => p + c.toUpperCase()) : s);
+  // "SREELAKSHMI DILEEP" → "Sreelakshmi Dileep", "Dr.R K SUNIL KUMAR" → "Dr.R K Sunil Kumar": all-caps words of 3+ letters
+  const nameCase = s => (/[A-Z]{3}/.test(s) && s === s.toUpperCase()
+    ? s.toLowerCase().replace(/(^|[\s.(-])([a-z])/g, (m, p, c) => p + c.toUpperCase())
+    : s.replace(/\b[A-Z]{3,}\b/g, w => w.charAt(0) + w.slice(1).toLowerCase()));
   // "Oral Presentations · Session 1" → "Oral presentations · Session 1"
   const sentence = t => t.split(' · ').map((x, i) => (i ? x : x.charAt(0).toUpperCase() + x.slice(1).toLowerCase())).join(' · ');
   // an all-caps paper title reads as shouting: "A FACILE ... SYNTHESIS" → "A facile ... synthesis"
@@ -291,7 +294,12 @@
   function parseExtra(rows, spec) {
     const blocks = []; let date = null, span = null, b = null, prevEnd = null;
     const block = heading => {
+      // chairs in brackets: "Oral Presentations Session 1 (CHAIR: Dr X and Dr Y)", "... Session 2 (Dr X and Dr Y)"
+      let chair = '';
+      const cm = /\s*\(\s*(?:chair(?:person)?s?\s*:\s*)?((?:Dr|Prof)\b[^)]*|[^)]*)\)\s*$/i.exec(heading || '');
+      if (cm && (/chair/i.test(cm[0]) || /^(?:Dr|Prof)\b/i.test(cm[1]))) { chair = cm[1].trim(); heading = heading.slice(0, cm.index); }
       const s = heading ? sessionOf(heading) : { title: KIND_TITLE[spec.kind], chair: '' };
+      if (chair && !s.chair) s.chair = chair;
       let title = s.title, tracks = spec.tracks;
       const tm = /\s*\bTrack\s*-?\s*(\d+)\b/i.exec(title);
       if (tm) { tracks = [+tm[1]]; title = title.replace(tm[0], '').trim(); }
@@ -331,7 +339,7 @@
         if (venue && !b.venue) b.venue = venue;
         const name = nameCase(f[0]);
         if (!name) { b.open++; continue; }
-        b.entries.push({ code: cells[ci].replace(/[\s-]/g, '').toUpperCase(), start: times ? times[0] : null,
+        b.entries.push({ code: cells[ci].replace(/\s/g, '').toUpperCase(), start: times ? times[0] : null,
           name, aff: tidyAff(f[1] || ''), title: titleCase(f[2] || '') });
         continue;
       }
