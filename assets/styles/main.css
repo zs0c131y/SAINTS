@@ -620,6 +620,8 @@ img, video, svg { max-width: 100%; }
 .sponsor-group { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; flex: 0 1 auto; }
 .sponsor-logos { display: flex; align-items: center; gap: clamp(12px, 2.2vw, 28px); min-width: 0; }
 .sponsor-logos > img { min-width: 0; }
+/* label sits a little higher than the logos, clear of them */
+.sponsor-group > .sponsor-label { position: relative; top: -6px; }
 /* Phones: the header has no room for RSI and ANRF, so they move to the Industry Partners grid
    (the .pub-mobile-only cards; hidden, and so never loaded, on wider screens) */
 .pub-mobile-only { display: none; }
