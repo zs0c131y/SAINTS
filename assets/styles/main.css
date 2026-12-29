@@ -94,9 +94,6 @@ html { scroll-padding-top: 88px; }  /* anchors land below the navbar */
 .logo-link { display: inline-flex; transition: transform 0.35s var(--ease-out), opacity 0.2s; }
 .logo-link:hover { transform: translateY(-2px) scale(1.03); }
 
-.sponsor-chip {
-  display: flex; flex-direction: column; align-items: flex-end; gap: 2px;
-}
 .sponsor-label {
   display: inline-flex; align-items: center; gap: 6px;
   font-size: 10px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase;
@@ -122,7 +119,8 @@ html { scroll-padding-top: 88px; }  /* anchors land below the navbar */
   transition: opacity 0.35s ease, transform 0.45s var(--ease-out);
 }
 #main-header.is-collapsed .nav-brand { opacity: 1; transform: translate3d(0, 0, 0); }
-@media (min-width: 1024px) { .nav-brand { display: block; } }
+/* desktop: the top header has no SAINTS logo, so the navbar's is always shown */
+@media (min-width: 1024px) { .nav-brand { display: block; opacity: 1; transform: none; } }
 @media (max-width: 1023px) {
   .nav-brand { display: block; position: absolute; left: 16px; }
   #main-header:not(.is-collapsed) .nav-brand { visibility: hidden; }
@@ -619,10 +617,11 @@ img, video, svg { max-width: 100%; }
 
 /* Logo row shrinks to fit any width instead of overflowing */
 .top-header .container { gap: clamp(8px, 2.5vw, 24px) !important; }
-.top-header .logo-link, .top-header .sponsor-chip { min-width: 0; flex: 0 1 auto; }
-/* ANRF beside the RSI chip; bottom-aligned with RSI's logo, under the chip's label */
-.sponsor-group { display: flex; align-items: flex-end; gap: clamp(8px, 2vw, 20px); min-width: 0; flex: 0 1 auto; }
-.sponsor-group > * { min-width: 0; }
+.top-header .logo-link { min-width: 0; flex: 0 1 auto; }
+/* Three equal Gold Sponsors (ANRF, Cambridge, RSI) under one label centred over all of them */
+.sponsor-group { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; flex: 0 1 auto; }
+.sponsor-logos { display: flex; align-items: center; gap: clamp(12px, 2.2vw, 28px); min-width: 0; }
+.sponsor-logos > img { min-width: 0; }
 /* Phones: the header has no room for RSI and ANRF, so they move to the Industry Partners grid
    (the .pub-mobile-only cards; hidden, and so never loaded, on wider screens) */
 .pub-mobile-only { display: none; }
