@@ -76,7 +76,7 @@
     ['RnD Block', 'R&D Block'], ['Johannesberg', 'Johannesburg'], ['Multipourpose', 'Multipurpose'], ['Asinusoidal', 'A sinusoidal'],
     ['Planary', 'Plenary'], ['Presntation', 'Presentation'], ['Gound floor', 'Ground Floor'], ['Professsor', 'Professor'], ['Phillipines', 'Philippines'],
     ['ofAdvanced', 'of Advanced'], ['Dr Yosuf, Nasser Said Al Husaini', 'Dr Yosuf Nasser Said Al Husaini'],
-    ['4rd Floor', '4th Floor'], ['R and D Block', 'R&D Block'], ['R & D Block', 'R&D Block'], ['SEMINAR HALL', 'Seminar Hall']];
+    ['4rd Floor', '4th Floor'], ['R and D Block', 'R&D Block'], ['R & D Block', 'R&D Block'], ['SEMINAR HALL', 'Seminar Hall'], ['PANEL ROOM', 'Panel Room']];
   function clean(s) {
     s = String(s == null ? '' : s).replace(/[ \t]+/g, ' ').trim();
     FIXES.forEach(([a, b]) => { s = s.split(a).join(b); });
@@ -148,7 +148,7 @@
   function sessionOf(text) {
     const m = /^(.*?)\s*\[Chairperson:\s*(.*?)\]\s*$/.exec(text);
     let title = (m ? m[1] : text).replace(/\s+/g, ' ').trim();
-    title = title.replace(/\bTalk Session\b/, 'Talks Session').replace(/^(.+?) Session (\d+)$/, '$1 · Session $2')
+    title = title.replace(/\bTalk Session\b/, 'Talks Session').replace(/ Parallel Session (\d+)$/i, ' · Parallel session $1').replace(/^(.+?) Session (\d+)$/, '$1 · Session $2')
       .replace(/^Oral Presentations? (\d+)$/, 'Oral Presentations · Session $1');
     return { type: 'session', title, chair: m ? m[2].trim() : '' };
   }
@@ -274,7 +274,7 @@
 
   /* ── Presenter tabs (oral, poster, online, thesis pitch) ── */
   // "OP1", "PP 12", and Track 3's "OP-T3-001"
-  const CODE = /^(?:OP|PP|TP|IP)(?:\s*-?\s*T\d+)?\s*-?\s*\d+$/i;
+  const CODE = /^(?:OP|PP|TP|IP)(?:\s*-?\s*[A-Z]{2,4})?(?:\s*-?\s*T\d+)?\s*-?\s*\d+$/i;  // OP14, OP-T3-001, OP-SH-T3-001 (room part)
   const KIND_TITLE = { oral: 'Oral presentations', poster: 'Poster presentations', online: 'Online talks', thesis: 'Thesis pitch presentations' };
   // "SREELAKSHMI DILEEP" → "Sreelakshmi Dileep", "Dr.R K SUNIL KUMAR" → "Dr.R K Sunil Kumar": all-caps words of 3+ letters
   const nameCase = s => (/[A-Z]{3}/.test(s) && s === s.toUpperCase()
@@ -488,9 +488,11 @@
     const noun = (b, n) => n + ' ' + (b.kind === 'online' ? 'talk' : 'presentation') + (n === 1 ? '' : 's');
     const span = (s, e) => clock(s) + ' ' + mer(s) + (e != null ? '–' + clock(e) + ' ' + mer(e) : '');
     function presHtml(day, host) {
+      // parallel sessions in different rooms: name every room, the item's own included
+      const rooms = new Set(host.blocks.map(b => b.venue).filter(Boolean)).size;
       return '<div class="sch-pres-list">' + host.blocks.map(b => {
         const meta = [];
-        if (b.venue && b.venue !== host.venue) meta.push(icon('location-dot') + '<span>' + esc(b.venue) + '</span>');
+        if (b.venue && (b.venue !== host.venue || rooms > 1)) meta.push(icon('location-dot') + '<span>' + esc(b.venue) + '</span>');
         if (b.start != null && (b.start !== host.start || b.end !== host.end)) meta.push(icon('calendar', 'regular') + '<span>' + span(b.start, b.end) + '</span>');
         const head = '<span class="sch-pres-t">' + esc(host.solo ? (b.kind === 'online' ? 'Speakers' : 'Presenters') : b.title) + '</span>' +
           (meta.length ? '<span class="sch-pres-m">' + meta.map(m => '<span>' + m + '</span>').join('') + '</span>' : '');
