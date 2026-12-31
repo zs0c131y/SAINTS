@@ -416,9 +416,67 @@
       wd: WD[d.getUTCDay()].slice(0, 3), short: d.getUTCDate() + ' ' + MON[d.getUTCMonth()].slice(0, 3) };
   }
 
+  /* ── Track 4 paper presentations ─────────────────────────
+     Rows come from assets/data/track4-papers.json today (generated from the organisers' workbook
+     by tools/track4-papers.js); a Google Sheet with the same columns can replace that source later.
+     Only the loading changes then: from here on it is all grouping and rendering.
+
+     @typedef {Object} PaperRow   one row of the workbook, values exactly as given (no paper title)
+     @property {number} day         1, 2 or 3 (the date comes from the conference day)
+     @property {string} id          paper ID, e.g. "OP059"
+     @property {string} presenter
+     @property {string} institution
+     @property {string} venue       hall, e.g. "815, Central Block"
+     @property {string} time        "3:00–3:10", always PM (IST)
+     @property {string} session     session name */
+  const PAPER_TRACK = '4';
+  const PAPER_TIME = /^(\d{1,2}):(\d{2})\s*[–-]\s*(\d{1,2}):(\d{2})$/;
+  // Which programme card each paper session joins, by day and the session's first slot (minutes
+  // from midnight, IST). A string names an existing card; an object adds a card of its own, placed
+  // before the card it names. A session matching no rule joins the card it overlaps most.
+  const PAPER_HOSTS = [
+    { day: 1, from: 900, to: 980, host: 'Paper presentations · Session I' },
+    { day: 1, from: 980, to: 1080, host: 'Paper presentations · Session II' },
+    { day: 2, from: 900, to: 990, host: 'Paper presentations · Session IV' },
+    { day: 2, from: 990, to: 1080, host: 'Paper presentations · Session V' },
+    { day: 3, from: 840, to: 900, host: { label: 'Paper presentations', start: 840, end: 900, before: 'Poster and online presentations' } },
+  ];
+  const HALL_ORDER = ['Campus View', '815', '809'];
+  const hallRank = v => { const i = HALL_ORDER.findIndex(h => v.startsWith(h)); return i < 0 ? HALL_ORDER.length : i; };
+
+  /** Keeps only well-formed rows (all text, a known day and a PM time range), as given otherwise.
+      @param {*} json  the parsed data file  @returns {PaperRow[]} */
+  function paperRows(json) {
+    const rows = json && Array.isArray(json.rows) ? json.rows : [];
+    const str = v => typeof v === 'string' && v.trim() !== '';
+    return rows.filter(r => r && Number.isInteger(r.day) && r.day > 0 && ['id', 'presenter', 'institution', 'venue', 'time', 'session'].every(k => typeof r[k] === 'string') &&
+      str(r.id) && str(r.presenter) && str(r.venue) && str(r.session) && PAPER_TIME.test(r.time.trim()));
+  }
+
+  /** One presenter block per day + session + hall, ordered by first slot then hall; rows by time then paper ID.
+      Every row is kept: papers sharing a slot each get their own line. */
+  function paperBlocks(rows) {
+    const pm = (h, m) => ((+h % 12) + 12) * 60 + +m;
+    const groups = new Map();
+    rows.forEach(r => {
+      const t = PAPER_TIME.exec(r.time.trim());
+      const key = r.day + '\u0000' + r.session + '\u0000' + r.venue;
+      if (!groups.has(key)) groups.set(key, { kind: 'paper', day: r.day, tracks: [PAPER_TRACK], title: r.session, chair: '', venue: r.venue, entries: [], open: 0 });
+      groups.get(key).entries.push({ code: r.id, start: pm(t[1], t[2]), end: pm(t[3], t[4]), name: r.presenter, aff: r.institution });
+    });
+    return Array.from(groups.values()).map(b => {
+      b.entries.sort((x, y) => x.start - y.start || (x.code < y.code ? -1 : x.code > y.code ? 1 : 0));
+      b.start = b.entries[0].start;
+      b.end = Math.max.apply(null, b.entries.map(e => e.end));
+      const rule = PAPER_HOSTS.find(h => h.day === b.day && b.start >= h.from && b.start < h.to);
+      if (rule) b.host = rule.host;
+      return b;
+    }).sort((x, y) => x.day - y.day || x.start - y.start || hallRank(x.venue) - hallRank(y.venue));
+  }
+
   function render(data) {
     const { tracks, start } = data;
-    const extras = data.extras || [];
+    const extras = (data.extras || []).concat(paperBlocks(paperRows(data.papers)));
     const dayNums = Array.from(new Set(tracks.flatMap(t => t.days.map(d => d.day)))).sort((a, b) => a - b);
     const D = {}; dayNums.forEach(n => { D[n] = dayInfo(start, n); });
     const iso = (day, m) => D[day].iso + 'T' + pad(Math.floor(m / 60)) + ':' + pad(m % 60) + '+05:30';
@@ -453,7 +511,9 @@
     const chairLine = c => (c ? '<p class="sch-chair">' + icon('user') + ' Chair: ' + esc(c) + '</p>' : '');
 
     function itemHtml(day, r, sessionVenue) {
-      const venue = r.venue && r.venue !== sessionVenue && r.kind !== 'break' ? venueLine(r.venue) : '';
+      // a card holding paper lists in other halls: each list names its hall, so the card's own venue would contradict them
+      const papersElsewhere = r.blocks && r.blocks.some(b => b.kind === 'paper' && b.venue !== r.venue);
+      const venue = r.venue && r.venue !== sessionVenue && r.kind !== 'break' && !papersElsewhere ? venueLine(r.venue) : '';
       const sh = shared(day, r);
       const attrs = 'data-start="' + iso(day, r.start) + '" data-end="' + iso(day, r.end != null ? r.end : r.start + 90) + '"';
       if (r.kind === 'break' || r.kind === 'meal') {
@@ -492,15 +552,17 @@
       const rooms = new Set(host.blocks.map(b => b.venue).filter(Boolean)).size;
       return '<div class="sch-pres-list">' + host.blocks.map(b => {
         const meta = [];
-        if (b.venue && (b.venue !== host.venue || rooms > 1)) meta.push(icon('location-dot') + '<span>' + esc(b.venue) + '</span>');
-        if (b.start != null && (b.start !== host.start || b.end !== host.end)) meta.push(icon('calendar', 'regular') + '<span>' + span(b.start, b.end) + '</span>');
+        if (b.venue && (b.venue !== host.venue || rooms > 1 || b.kind === 'paper')) meta.push(icon('location-dot') + '<span>' + esc(b.venue) + '</span>');
+        if (b.start != null && b.kind !== 'paper' && (b.start !== host.start || b.end !== host.end)) meta.push(icon('calendar', 'regular') + '<span>' + span(b.start, b.end) + '</span>');
         const head = '<span class="sch-pres-t">' + esc(host.solo ? (b.kind === 'online' ? 'Speakers' : 'Presenters') : b.title) + '</span>' +
           (meta.length ? '<span class="sch-pres-m">' + meta.map(m => '<span>' + m + '</span>').join('') + '</span>' : '');
         if (!b.entries.length) {
           return '<div class="sch-pres is-tba"><div class="sch-pres-s">' + head + '<span class="sch-pres-n">To be announced</span></div></div>';
         }
         const items = b.entries.map(e => '<li><span class="sch-p-k">' + (e.code ? '<b>' + esc(e.code) + '</b>' : '') +
-          (e.start != null ? '<time datetime="' + iso(day, e.start) + '">' + clock(e.start) + ' ' + mer(e.start) + '</time>' : '') + '</span>' +
+          (e.start == null ? '' : e.end != null
+            ? '<span class="sch-p-when"><time datetime="' + iso(day, e.start) + '">' + clock(e.start) + (mer(e.start) !== mer(e.end) ? ' ' + mer(e.start) : '') + '</time>–<time datetime="' + iso(day, e.end) + '">' + clock(e.end) + ' ' + mer(e.end) + '</time></span>'
+            : '<time datetime="' + iso(day, e.start) + '">' + clock(e.start) + ' ' + mer(e.start) + '</time>') + '</span>' +
           '<span class="sch-p-b"><span class="sch-p-name">' + esc(e.name) + '</span>' + (e.aff ? '<span class="sch-p-aff">' + esc(e.aff) + '</span>' : '') +
           (e.title ? '<span class="sch-p-title">' + esc(e.title) + '</span>' : '') + '</span></li>').join('');
         return '<details class="sch-pres"><summary class="sch-pres-s">' + head + '<span class="sch-pres-n">' + noun(b, b.entries.length) +
@@ -515,10 +577,23 @@
       const rows = day.rows.map(r => (r.type === 'item' ? Object.assign({}, r) : r));
       const mine = extras.filter(b => b.day === day.day && (!b.tracks || b.tracks.includes(track.id)));
       const parallel = [];
+      const hostFor = h => {
+        if (typeof h === 'string') return rows.find(r => r.type === 'item' && r.kind === 'presentations' && r.label === h) || null;
+        let card = rows.find(r => r.added && r.label === h.label && r.start === h.start);
+        if (!card) {
+          card = { type: 'item', kind: 'presentations', added: true, label: h.label, start: h.start, end: h.end, venue: '' };
+          const at = rows.findIndex(r => r.type === 'item' && r.label === h.before);
+          const i = at >= 0 ? at : rows.findIndex(r => r.type === 'item' && r.start > h.start);
+          rows.splice(i < 0 ? rows.length : i, 0, card);
+        }
+        return card;
+      };
       mine.forEach(b => {
+        const named = b.host ? hostFor(b.host) : null;
+        if (named) { (named.blocks = named.blocks || []).push(b); return; }
         let best = null, most = 0;
         rows.forEach(r => {
-          if (r.type !== 'item' || r.kind !== 'presentations') return;
+          if (r.type !== 'item' || r.kind !== 'presentations' || r.added) return;
           const ov = b.start == null ? 1 : Math.min(b.end != null ? b.end : b.start + 60, r.end != null ? r.end : r.start + 60) - Math.max(b.start, r.start);
           if (ov > most) { most = ov; best = r; }
         });
@@ -576,5 +651,5 @@
       '</div></section>';
   }
 
-  return { SHEET_ID, MAX_TRACKS, csvUrl, tabName, extraTabNames, parseCSV, parseTrack, fromCsv, render };
+  return { SHEET_ID, MAX_TRACKS, csvUrl, tabName, extraTabNames, parseCSV, parseTrack, fromCsv, paperRows, paperBlocks, render };
 });

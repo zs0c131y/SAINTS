@@ -11,6 +11,8 @@ const path = require('path');
 const core = require('../assets/js/schedule-core.js');
 
 const page = path.join(__dirname, '..', 'schedule.html');
+// Track 4 paper presentations: a data file for now (see tools/track4-papers.js), the same one the live page loads
+const papersFile = path.join(__dirname, '..', 'assets', 'data', 'track4-papers.json');
 
 (async () => {
   const texts = {};
@@ -32,6 +34,8 @@ const page = path.join(__dirname, '..', 'schedule.html');
   await Promise.all(Array.from({ length: 4 }, worker));
   const data = core.fromCsv(texts);
   if (!data) { console.error('No schedule found in the sheet; schedule.html left unchanged'); process.exit(1); }
+  const papers = core.paperRows(JSON.parse(fs.readFileSync(papersFile, 'utf8')));
+  if (papers.length) data.papers = { rows: papers };
 
   const out = '<!-- schedule:start (baked by `npm run schedule`; the page refreshes it live from the sheet) -->\n' +
     '<script type="application/json" data-sch-baked>' + JSON.stringify(data).replace(/</g, '\\u003c') + '</script>\n' +
@@ -42,5 +46,5 @@ const page = path.join(__dirname, '..', 'schedule.html');
   fs.writeFileSync(page, html.replace(re, () => out));
   const ex = data.extras || [];
   console.log('schedule.html updated: ' + data.tracks.length + ' tracks, ' + data.tracks.reduce((n, t) => n + t.days.length, 0) + ' day panels, ' +
-    ex.length + ' presenter blocks (' + ex.reduce((n, b) => n + b.entries.length, 0) + ' presenters)');
+    ex.length + ' presenter blocks (' + ex.reduce((n, b) => n + b.entries.length, 0) + ' presenters), ' + papers.length + ' Track 4 papers');
 })().catch(e => { console.error(e.message || e); process.exit(1); });

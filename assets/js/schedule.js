@@ -25,8 +25,12 @@
   const TIMEOUT = 8000;
   // Bump when the data's shape changes (v2: presenter lists), so a copy saved by older code,
   // which lacks the new parts, is not painted over the newer copy baked into the page.
-  const CACHE_KEY = 'saints_schedule_v2';
-  try { localStorage.removeItem('saints_schedule_v1'); } catch (e) { /* private mode */ }
+  // v3: Track 4 paper presentations.
+  const CACHE_KEY = 'saints_schedule_v3';
+  try { localStorage.removeItem('saints_schedule_v1'); localStorage.removeItem('saints_schedule_v2'); } catch (e) { /* private mode */ }
+  // Track 4 paper presentations: rows in a data file for now. To move them to a Google Sheet tab with the
+  // same columns, change only loadPapers() so it resolves to { rows: [...] } in the same shape.
+  const PAPERS_URL = 'assets/data/track4-papers.json';
 
   document.documentElement.classList.add('js-sch');
 
@@ -165,6 +169,13 @@
     return out;
   }
 
+  let papers = null;
+  async function loadPapers() {
+    const res = await fetch(PAPERS_URL, { cache: 'no-cache' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    return { rows: core.paperRows(await res.json()) };
+  }
+
   let lastFetch = 0, busy = false, failures = 0, timer = null;
   async function refresh(force) {
     if (busy || (!force && Date.now() - lastFetch < MIN_GAP)) return;
@@ -192,6 +203,9 @@
       found.forEach((n, i) => { texts[n] = full[i]; });
       const data = core.fromCsv(texts);
       if (!data) throw new Error('no schedule in sheet');
+      // keep the last good copy of the paper rows if the file can't be read this time
+      papers = await loadPapers().catch(() => papers || (JSON.parse(baked ? baked.textContent : '{}').papers || null));
+      if (papers && papers.rows.length) data.papers = papers;
       store.set({ t: Date.now(), data });
       failures = 0;
       paint(data);
